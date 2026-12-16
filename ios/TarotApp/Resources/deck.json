@@ -1,0 +1,607 @@
+{
+  "version": 1,
+  "cards": [
+    {
+      "id": "major-00-fool",
+      "name_en": "The Fool",
+      "name_pt": "O Louco",
+      "arcana": "major",
+      "number": 0
+    },
+    {
+      "id": "major-01-magician",
+      "name_en": "The Magician",
+      "name_pt": "O Mago",
+      "arcana": "major",
+      "number": 1
+    },
+    {
+      "id": "major-02-high-priestess",
+      "name_en": "The High Priestess",
+      "name_pt": "A Sacerdotisa",
+      "arcana": "major",
+      "number": 2
+    },
+    {
+      "id": "major-03-empress",
+      "name_en": "The Empress",
+      "name_pt": "A Imperatriz",
+      "arcana": "major",
+      "number": 3
+    },
+    {
+      "id": "major-04-emperor",
+      "name_en": "The Emperor",
+      "name_pt": "O Imperador",
+      "arcana": "major",
+      "number": 4
+    },
+    {
+      "id": "major-05-hierophant",
+      "name_en": "The Hierophant",
+      "name_pt": "O Hierofante",
+      "arcana": "major",
+      "number": 5
+    },
+    {
+      "id": "major-06-lovers",
+      "name_en": "The Lovers",
+      "name_pt": "Os Enamorados",
+      "arcana": "major",
+      "number": 6
+    },
+    {
+      "id": "major-07-chariot",
+      "name_en": "The Chariot",
+      "name_pt": "O Carro",
+      "arcana": "major",
+      "number": 7
+    },
+    {
+      "id": "major-08-strength",
+      "name_en": "Strength",
+      "name_pt": "A Força",
+      "arcana": "major",
+      "number": 8
+    },
+    {
+      "id": "major-09-hermit",
+      "name_en": "The Hermit",
+      "name_pt": "O Eremita",
+      "arcana": "major",
+      "number": 9
+    },
+    {
+      "id": "major-10-wheel-of-fortune",
+      "name_en": "Wheel of Fortune",
+      "name_pt": "A Roda da Fortuna",
+      "arcana": "major",
+      "number": 10
+    },
+    {
+      "id": "major-11-justice",
+      "name_en": "Justice",
+      "name_pt": "A Justiça",
+      "arcana": "major",
+      "number": 11
+    },
+    {
+      "id": "major-12-hanged-man",
+      "name_en": "The Hanged Man",
+      "name_pt": "O Pendurado",
+      "arcana": "major",
+      "number": 12
+    },
+    {
+      "id": "major-13-death",
+      "name_en": "Death",
+      "name_pt": "A Morte",
+      "arcana": "major",
+      "number": 13
+    },
+    {
+      "id": "major-14-temperance",
+      "name_en": "Temperance",
+      "name_pt": "A Temperança",
+      "arcana": "major",
+      "number": 14
+    },
+    {
+      "id": "major-15-devil",
+      "name_en": "The Devil",
+      "name_pt": "O Diabo",
+      "arcana": "major",
+      "number": 15
+    },
+    {
+      "id": "major-16-tower",
+      "name_en": "The Tower",
+      "name_pt": "A Torre",
+      "arcana": "major",
+      "number": 16
+    },
+    {
+      "id": "major-17-star",
+      "name_en": "The Star",
+      "name_pt": "A Estrela",
+      "arcana": "major",
+      "number": 17
+    },
+    {
+      "id": "major-18-moon",
+      "name_en": "The Moon",
+      "name_pt": "A Lua",
+      "arcana": "major",
+      "number": 18
+    },
+    {
+      "id": "major-19-sun",
+      "name_en": "The Sun",
+      "name_pt": "O Sol",
+      "arcana": "major",
+      "number": 19
+    },
+    {
+      "id": "major-20-judgement",
+      "name_en": "Judgement",
+      "name_pt": "O Julgamento",
+      "arcana": "major",
+      "number": 20
+    },
+    {
+      "id": "major-21-world",
+      "name_en": "The World",
+      "name_pt": "O Mundo",
+      "arcana": "major",
+      "number": 21
+    },
+    {
+      "id": "wands-01-ace",
+      "name_en": "Ace of Wands",
+      "name_pt": "Ás de Paus",
+      "arcana": "minor",
+      "suit": "wands",
+      "rank": "ace"
+    },
+    {
+      "id": "wands-02-two",
+      "name_en": "Two of Wands",
+      "name_pt": "Dois de Paus",
+      "arcana": "minor",
+      "suit": "wands",
+      "rank": "two"
+    },
+    {
+      "id": "wands-03-three",
+      "name_en": "Three of Wands",
+      "name_pt": "Três de Paus",
+      "arcana": "minor",
+      "suit": "wands",
+      "rank": "three"
+    },
+    {
+      "id": "wands-04-four",
+      "name_en": "Four of Wands",
+      "name_pt": "Quatro de Paus",
+      "arcana": "minor",
+      "suit": "wands",
+      "rank": "four"
+    },
+    {
+      "id": "wands-05-five",
+      "name_en": "Five of Wands",
+      "name_pt": "Cinco de Paus",
+      "arcana": "minor",
+      "suit": "wands",
+      "rank": "five"
+    },
+    {
+      "id": "wands-06-six",
+      "name_en": "Six of Wands",
+      "name_pt": "Seis de Paus",
+      "arcana": "minor",
+      "suit": "wands",
+      "rank": "six"
+    },
+    {
+      "id": "wands-07-seven",
+      "name_en": "Seven of Wands",
+      "name_pt": "Sete de Paus",
+      "arcana": "minor",
+      "suit": "wands",
+      "rank": "seven"
+    },
+    {
+      "id": "wands-08-eight",
+      "name_en": "Eight of Wands",
+      "name_pt": "Oito de Paus",
+      "arcana": "minor",
+      "suit": "wands",
+      "rank": "eight"
+    },
+    {
+      "id": "wands-09-nine",
+      "name_en": "Nine of Wands",
+      "name_pt": "Nove de Paus",
+      "arcana": "minor",
+      "suit": "wands",
+      "rank": "nine"
+    },
+    {
+      "id": "wands-10-ten",
+      "name_en": "Ten of Wands",
+      "name_pt": "Dez de Paus",
+      "arcana": "minor",
+      "suit": "wands",
+      "rank": "ten"
+    },
+    {
+      "id": "wands-11-page",
+      "name_en": "Page of Wands",
+      "name_pt": "Valete de Paus",
+      "arcana": "minor",
+      "suit": "wands",
+      "rank": "page"
+    },
+    {
+      "id": "wands-12-knight",
+      "name_en": "Knight of Wands",
+      "name_pt": "Cavaleiro de Paus",
+      "arcana": "minor",
+      "suit": "wands",
+      "rank": "knight"
+    },
+    {
+      "id": "wands-13-queen",
+      "name_en": "Queen of Wands",
+      "name_pt": "Rainha de Paus",
+      "arcana": "minor",
+      "suit": "wands",
+      "rank": "queen"
+    },
+    {
+      "id": "wands-14-king",
+      "name_en": "King of Wands",
+      "name_pt": "Rei de Paus",
+      "arcana": "minor",
+      "suit": "wands",
+      "rank": "king"
+    },
+    {
+      "id": "cups-01-ace",
+      "name_en": "Ace of Cups",
+      "name_pt": "Ás de Copas",
+      "arcana": "minor",
+      "suit": "cups",
+      "rank": "ace"
+    },
+    {
+      "id": "cups-02-two",
+      "name_en": "Two of Cups",
+      "name_pt": "Dois de Copas",
+      "arcana": "minor",
+      "suit": "cups",
+      "rank": "two"
+    },
+    {
+      "id": "cups-03-three",
+      "name_en": "Three of Cups",
+      "name_pt": "Três de Copas",
+      "arcana": "minor",
+      "suit": "cups",
+      "rank": "three"
+    },
+    {
+      "id": "cups-04-four",
+      "name_en": "Four of Cups",
+      "name_pt": "Quatro de Copas",
+      "arcana": "minor",
+      "suit": "cups",
+      "rank": "four"
+    },
+    {
+      "id": "cups-05-five",
+      "name_en": "Five of Cups",
+      "name_pt": "Cinco de Copas",
+      "arcana": "minor",
+      "suit": "cups",
+      "rank": "five"
+    },
+    {
+      "id": "cups-06-six",
+      "name_en": "Six of Cups",
+      "name_pt": "Seis de Copas",
+      "arcana": "minor",
+      "suit": "cups",
+      "rank": "six"
+    },
+    {
+      "id": "cups-07-seven",
+      "name_en": "Seven of Cups",
+      "name_pt": "Sete de Copas",
+      "arcana": "minor",
+      "suit": "cups",
+      "rank": "seven"
+    },
+    {
+      "id": "cups-08-eight",
+      "name_en": "Eight of Cups",
+      "name_pt": "Oito de Copas",
+      "arcana": "minor",
+      "suit": "cups",
+      "rank": "eight"
+    },
+    {
+      "id": "cups-09-nine",
+      "name_en": "Nine of Cups",
+      "name_pt": "Nove de Copas",
+      "arcana": "minor",
+      "suit": "cups",
+      "rank": "nine"
+    },
+    {
+      "id": "cups-10-ten",
+      "name_en": "Ten of Cups",
+      "name_pt": "Dez de Copas",
+      "arcana": "minor",
+      "suit": "cups",
+      "rank": "ten"
+    },
+    {
+      "id": "cups-11-page",
+      "name_en": "Page of Cups",
+      "name_pt": "Valete de Copas",
+      "arcana": "minor",
+      "suit": "cups",
+      "rank": "page"
+    },
+    {
+      "id": "cups-12-knight",
+      "name_en": "Knight of Cups",
+      "name_pt": "Cavaleiro de Copas",
+      "arcana": "minor",
+      "suit": "cups",
+      "rank": "knight"
+    },
+    {
+      "id": "cups-13-queen",
+      "name_en": "Queen of Cups",
+      "name_pt": "Rainha de Copas",
+      "arcana": "minor",
+      "suit": "cups",
+      "rank": "queen"
+    },
+    {
+      "id": "cups-14-king",
+      "name_en": "King of Cups",
+      "name_pt": "Rei de Copas",
+      "arcana": "minor",
+      "suit": "cups",
+      "rank": "king"
+    },
+    {
+      "id": "swords-01-ace",
+      "name_en": "Ace of Swords",
+      "name_pt": "Ás de Espadas",
+      "arcana": "minor",
+      "suit": "swords",
+      "rank": "ace"
+    },
+    {
+      "id": "swords-02-two",
+      "name_en": "Two of Swords",
+      "name_pt": "Dois de Espadas",
+      "arcana": "minor",
+      "suit": "swords",
+      "rank": "two"
+    },
+    {
+      "id": "swords-03-three",
+      "name_en": "Three of Swords",
+      "name_pt": "Três de Espadas",
+      "arcana": "minor",
+      "suit": "swords",
+      "rank": "three"
+    },
+    {
+      "id": "swords-04-four",
+      "name_en": "Four of Swords",
+      "name_pt": "Quatro de Espadas",
+      "arcana": "minor",
+      "suit": "swords",
+      "rank": "four"
+    },
+    {
+      "id": "swords-05-five",
+      "name_en": "Five of Swords",
+      "name_pt": "Cinco de Espadas",
+      "arcana": "minor",
+      "suit": "swords",
+      "rank": "five"
+    },
+    {
+      "id": "swords-06-six",
+      "name_en": "Six of Swords",
+      "name_pt": "Seis de Espadas",
+      "arcana": "minor",
+      "suit": "swords",
+      "rank": "six"
+    },
+    {
+      "id": "swords-07-seven",
+      "name_en": "Seven of Swords",
+      "name_pt": "Sete de Espadas",
+      "arcana": "minor",
+      "suit": "swords",
+      "rank": "seven"
+    },
+    {
+      "id": "swords-08-eight",
+      "name_en": "Eight of Swords",
+      "name_pt": "Oito de Espadas",
+      "arcana": "minor",
+      "suit": "swords",
+      "rank": "eight"
+    },
+    {
+      "id": "swords-09-nine",
+      "name_en": "Nine of Swords",
+      "name_pt": "Nove de Espadas",
+      "arcana": "minor",
+      "suit": "swords",
+      "rank": "nine"
+    },
+    {
+      "id": "swords-10-ten",
+      "name_en": "Ten of Swords",
+      "name_pt": "Dez de Espadas",
+      "arcana": "minor",
+      "suit": "swords",
+      "rank": "ten"
+    },
+    {
+      "id": "swords-11-page",
+      "name_en": "Page of Swords",
+      "name_pt": "Valete de Espadas",
+      "arcana": "minor",
+      "suit": "swords",
+      "rank": "page"
+    },
+    {
+      "id": "swords-12-knight",
+      "name_en": "Knight of Swords",
+      "name_pt": "Cavaleiro de Espadas",
+      "arcana": "minor",
+      "suit": "swords",
+      "rank": "knight"
+    },
+    {
+      "id": "swords-13-queen",
+      "name_en": "Queen of Swords",
+      "name_pt": "Rainha de Espadas",
+      "arcana": "minor",
+      "suit": "swords",
+      "rank": "queen"
+    },
+    {
+      "id": "swords-14-king",
+      "name_en": "King of Swords",
+      "name_pt": "Rei de Espadas",
+      "arcana": "minor",
+      "suit": "swords",
+      "rank": "king"
+    },
+    {
+      "id": "pentacles-01-ace",
+      "name_en": "Ace of Pentacles",
+      "name_pt": "Ás de Ouros",
+      "arcana": "minor",
+      "suit": "pentacles",
+      "rank": "ace"
+    },
+    {
+      "id": "pentacles-02-two",
+      "name_en": "Two of Pentacles",
+      "name_pt": "Dois de Ouros",
+      "arcana": "minor",
+      "suit": "pentacles",
+      "rank": "two"
+    },
+    {
+      "id": "pentacles-03-three",
+      "name_en": "Three of Pentacles",
+      "name_pt": "Três de Ouros",
+      "arcana": "minor",
+      "suit": "pentacles",
+      "rank": "three"
+    },
+    {
+      "id": "pentacles-04-four",
+      "name_en": "Four of Pentacles",
+      "name_pt": "Quatro de Ouros",
+      "arcana": "minor",
+      "suit": "pentacles",
+      "rank": "four"
+    },
+    {
+      "id": "pentacles-05-five",
+      "name_en": "Five of Pentacles",
+      "name_pt": "Cinco de Ouros",
+      "arcana": "minor",
+      "suit": "pentacles",
+      "rank": "five"
+    },
+    {
+      "id": "pentacles-06-six",
+      "name_en": "Six of Pentacles",
+      "name_pt": "Seis de Ouros",
+      "arcana": "minor",
+      "suit": "pentacles",
+      "rank": "six"
+    },
+    {
+      "id": "pentacles-07-seven",
+      "name_en": "Seven of Pentacles",
+      "name_pt": "Sete de Ouros",
+      "arcana": "minor",
+      "suit": "pentacles",
+      "rank": "seven"
+    },
+    {
+      "id": "pentacles-08-eight",
+      "name_en": "Eight of Pentacles",
+      "name_pt": "Oito de Ouros",
+      "arcana": "minor",
+      "suit": "pentacles",
+      "rank": "eight"
+    },
+    {
+      "id": "pentacles-09-nine",
+      "name_en": "Nine of Pentacles",
+      "name_pt": "Nove de Ouros",
+      "arcana": "minor",
+      "suit": "pentacles",
+      "rank": "nine"
+    },
+    {
+      "id": "pentacles-10-ten",
+      "name_en": "Ten of Pentacles",
+      "name_pt": "Dez de Ouros",
+      "arcana": "minor",
+      "suit": "pentacles",
+      "rank": "ten"
+    },
+    {
+      "id": "pentacles-11-page",
+      "name_en": "Page of Pentacles",
+      "name_pt": "Valete de Ouros",
+      "arcana": "minor",
+      "suit": "pentacles",
+      "rank": "page"
+    },
+    {
+      "id": "pentacles-12-knight",
+      "name_en": "Knight of Pentacles",
+      "name_pt": "Cavaleiro de Ouros",
+      "arcana": "minor",
+      "suit": "pentacles",
+      "rank": "knight"
+    },
+    {
+      "id": "pentacles-13-queen",
+      "name_en": "Queen of Pentacles",
+      "name_pt": "Rainha de Ouros",
+      "arcana": "minor",
+      "suit": "pentacles",
+      "rank": "queen"
+    },
+    {
+      "id": "pentacles-14-king",
+      "name_en": "King of Pentacles",
+      "name_pt": "Rei de Ouros",
+      "arcana": "minor",
+      "suit": "pentacles",
+      "rank": "king"
+    }
+  ]
+}

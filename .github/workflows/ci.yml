@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ios:
+    name: Build iOS (simulator)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build TarotApp for iOS Simulator
+        run: |
+          xcodebuild \
+            -project ios/TarotTarot.xcodeproj \
+            -scheme TarotApp \
+            -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath .build \
+            build
+
+  core-tests:
+    name: Unit tests (TarotCore)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run Swift Testing suite
+        run: swift test
+
+  # Added in M2+ when Edge Functions exist.
+  # backend:
+  #   name: Supabase functions
+  #   runs-on: ubuntu-latest
+  #   steps:
+  #     - uses: actions/checkout@v4
+  #     - uses: denoland/setup-deno@v2
+  #       with: { deno-version: v2.x }
+  #     - run: deno fmt --check supabase/functions
+  #     - run: deno lint supabase/functions
