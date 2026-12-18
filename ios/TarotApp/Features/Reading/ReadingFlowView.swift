@@ -201,3 +201,13 @@ struct ReadingFlowView: View {
         stage = spread == .daily ? .draw : .question
     }
 }
+
+#Preview("One card") {
+    NavigationStack { ReadingFlowView(spread: .oneCard) }
+        .environment(AppState.preview(authState: .signedIn))
+}
+
+#Preview("Three card") {
+    NavigationStack { ReadingFlowView(spread: .threeCard) }
+        .environment(AppState.preview(authState: .signedIn))
+}

@@ -17,3 +17,8 @@ struct MainTabView: View {
         }
     }
 }
+
+#Preview {
+    MainTabView()
+        .environment(AppState.preview(authState: .signedIn))
+}

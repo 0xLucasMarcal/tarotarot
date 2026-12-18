@@ -26,3 +26,8 @@ struct ProfileEditorView: View {
         }
     }
 }
+
+#Preview {
+    NavigationStack { ProfileEditorView() }
+        .environment(AppState.preview(authState: .signedIn))
+}

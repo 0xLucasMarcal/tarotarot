@@ -90,3 +90,7 @@ struct ReadingDetailView: View {
         }
     }
 }
+
+#Preview {
+    ReadingDetailView(reading: MockAPIClient.history[0])
+}

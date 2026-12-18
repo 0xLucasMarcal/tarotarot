@@ -100,3 +100,8 @@ struct SettingsView: View {
         .frame(width: 44, height: 44)
     }
 }
+
+#Preview {
+    NavigationStack { SettingsView() }
+        .environment(AppState.preview(authState: .signedIn))
+}

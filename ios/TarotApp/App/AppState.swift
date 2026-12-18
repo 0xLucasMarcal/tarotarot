@@ -58,6 +58,8 @@ final class AppState {
         if let stored = try? Keychain.read(StoredSession.self, service: Keychain.service, account: Keychain.account) {
             self.session = stored
             self.authState = .signedIn
+            // Show cached name/credits instantly; the network refresh happens in `restoreSessionIfNeeded`.
+            applySnapshot(UserCache.load(userID: stored.user.id))
         }
     }
 
@@ -108,6 +110,7 @@ final class AppState {
 
             balance = 2 // welcome bonus (server-authoritative ledger, displayed client-side)
             await syncBalance()
+            saveSnapshot()
         } catch AppleSignInError.cancelled {
             // User cancelled; keep current state.
         } catch {
@@ -132,6 +135,7 @@ final class AppState {
             }
             balance = 2 // welcome bonus (server-authoritative ledger, displayed client-side)
             await syncBalance()
+            saveSnapshot()
         } catch {
             authError = error.localizedDescription
         }
@@ -165,6 +169,7 @@ final class AppState {
                 applyProfile(row)
             }
             await syncBalance()
+            saveSnapshot()
         } else {
             // Refresh failed (revoked/expired) — drop to signed-out.
             clearSession()
@@ -172,6 +177,9 @@ final class AppState {
     }
 
     private func clearSession() {
+        if let userID = session?.user.id {
+            UserCache.clear(userID: userID)
+        }
         Keychain.delete(service: Keychain.service, account: Keychain.account)
         session = nil
         displayName = ""
@@ -201,6 +209,7 @@ final class AppState {
         guard let token = await validAccessToken() else { return }
         if let row = try? await supabase.updateProfile(userID: session.user.id, accessToken: token, patch: patch) {
             applyProfile(row)
+            saveSnapshot()
         }
     }
 
@@ -209,6 +218,29 @@ final class AppState {
         if let l = row.locale { locale = l }
         if let tz = row.timezone { timezone = tz }
         if let r = row.reversals_enabled { reversalsEnabled = r }
+    }
+
+    private func applySnapshot(_ snapshot: UserSnapshot?) {
+        guard let snapshot else { return }
+        if let name = snapshot.displayName, !name.isEmpty { displayName = name }
+        if let l = snapshot.locale { locale = l }
+        if let tz = snapshot.timezone { timezone = tz }
+        if let r = snapshot.reversalsEnabled { reversalsEnabled = r }
+        if let b = snapshot.balance { balance = b }
+    }
+
+    private func saveSnapshot() {
+        guard let session else { return }
+        UserCache.save(
+            UserSnapshot(
+                displayName: displayName.isEmpty ? nil : displayName,
+                locale: locale,
+                timezone: timezone,
+                reversalsEnabled: reversalsEnabled,
+                balance: balance
+            ),
+            userID: session.user.id
+        )
     }
 
     private func validAccessToken() async -> String? {
@@ -315,5 +347,21 @@ final class AppState {
 
     func purchase(_ pack: CreditPack) {
         balance += pack.credits
+    }
+}
+
+// MARK: - Preview
+
+extension AppState {
+    /// Fixed-state instance for SwiftUI previews. Seeding via `mockSignIn()` /
+    /// `signInAsGuest()` keeps previews off Keychain and the network.
+    static func preview(authState: AuthState = .signedOut) -> AppState {
+        let state = AppState(api: MockAPIClient())
+        switch authState {
+        case .signedOut: break
+        case .guest: state.signInAsGuest()
+        case .signedIn: state.mockSignIn()
+        }
+        return state
     }
 }

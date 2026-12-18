@@ -72,3 +72,8 @@ struct ReferralsView: View {
         }
     }
 }
+
+#Preview {
+    NavigationStack { ReferralsView() }
+        .environment(AppState.preview(authState: .signedIn))
+}

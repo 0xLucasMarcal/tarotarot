@@ -31,6 +31,22 @@ Create or update development + App Store certificates and profiles
 
 Install existing certificates and profiles without creating new ones
 
+### ios produce_app
+
+```sh
+[bundle exec] fastlane ios produce_app
+```
+
+Create the App Store Connect app record for com.TaroTarot (idempotent)
+
+### ios beta
+
+```sh
+[bundle exec] fastlane ios beta
+```
+
+Build and upload a TestFlight build
+
 ----
 
 This README.md is auto-generated and will be re-generated every time [_fastlane_](https://fastlane.tools) is run.

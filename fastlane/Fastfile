@@ -1,5 +1,25 @@
 default_platform(:ios)
 
+require 'json'
+
+# Repo root, anchored so the lanes work whether fastlane runs from the repo
+# root or from inside fastlane/.
+def repo_root
+  File.expand_path("..", FastlaneCore::FastlaneFolder.path)
+end
+
+# Loads the App Store Connect API key from fastlane/api_key.json (gitignored)
+# into the global Spaceship session, so `produce` / `upload_to_testflight` use it.
+def load_asc_key
+  path = File.join(FastlaneCore::FastlaneFolder.path, "api_key.json")
+  json = JSON.parse(File.read(path))
+  app_store_connect_api_key(
+    key_id: json["key_id"],
+    issuer_id: json["issuer_id"],
+    key_content: json["key"]
+  )
+end
+
 platform :ios do
   desc "Create or update development + App Store certificates and profiles"
   lane :certs do
@@ -11,5 +31,37 @@ platform :ios do
   lane :certs_readonly do
     match(type: "development", readonly: true)
     match(type: "appstore", readonly: true)
+  end
+
+  desc "Create the App Store Connect app record for com.TaroTarot (idempotent)"
+  lane :produce_app do
+    load_asc_key
+    produce(
+      app_identifier: "com.TaroTarot",
+      app_name: "TaroTarot",
+      sku: "TaroTarot",
+      language: "en-US"
+    )
+  end
+
+  desc "Build and upload a TestFlight build"
+  lane :beta do
+    load_asc_key
+    match(type: "appstore", readonly: true)
+    build_app(
+      project: File.join(repo_root, "ios", "TarotTarot.xcodeproj"),
+      scheme: "TarotApp",
+      export_options: {
+        method: "app-store-connect",
+        signingStyle: "manual",
+        provisioningProfiles: { "com.TaroTarot" => "match AppStore com.TaroTarot" },
+        stripSwiftSymbols: true
+      },
+      skip_profile_detection: true
+    )
+    upload_to_testflight(
+      skip_waiting_for_build_processing: true,
+      uses_non_exempt_encryption: false
+    )
   end
 end

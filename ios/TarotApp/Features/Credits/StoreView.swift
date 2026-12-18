@@ -100,3 +100,8 @@ struct StoreView: View {
         }
     }
 }
+
+#Preview {
+    NavigationStack { StoreView() }
+        .environment(AppState.preview(authState: .signedIn))
+}

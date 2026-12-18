@@ -37,3 +37,13 @@ struct SignInSheet: View {
         .presentationDetents([.medium])
     }
 }
+
+#Preview("Button") {
+    AppleSignInButton()
+        .environment(AppState.preview())
+}
+
+#Preview("Sheet") {
+    SignInSheet()
+        .environment(AppState.preview())
+}

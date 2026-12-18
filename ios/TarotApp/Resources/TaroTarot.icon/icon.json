@@ -1,0 +1,105 @@
+{
+  "fill": {
+    "solid": "srgb:0.95686,0.92157,0.86667,1.00000"
+  },
+  "fill-specializations": [
+    {
+      "appearance": "dark",
+      "value": {
+        "solid": "srgb:0.08627,0.05490,0.15686,1.00000"
+      }
+    }
+  ],
+  "groups": [
+    {
+      "name": "3 Glyph",
+      "layers": [
+        {
+          "image-name": "09-sparkle.svg",
+          "name": "09-sparkle",
+          "glass": true
+        },
+        {
+          "image-name": "08-veins.svg",
+          "name": "08-veins",
+          "glass": true
+        },
+        {
+          "image-name": "07-leaf.svg",
+          "name": "07-leaf",
+          "glass": true
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.5
+      },
+      "translucency": {
+        "enabled": true,
+        "value": 0.5
+      }
+    },
+    {
+      "name": "2 Front card",
+      "layers": [
+        {
+          "image-name": "06-front-frame.svg",
+          "name": "06-front-frame",
+          "glass": true
+        },
+        {
+          "image-name": "05-front-card.svg",
+          "name": "05-front-card",
+          "glass": true
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.5
+      },
+      "translucency": {
+        "enabled": true,
+        "value": 0.5
+      }
+    },
+    {
+      "name": "1 Back cards",
+      "layers": [
+        {
+          "image-name": "04-frame-right.svg",
+          "name": "04-frame-right",
+          "glass": true
+        },
+        {
+          "image-name": "03-card-right.svg",
+          "name": "03-card-right",
+          "glass": true
+        },
+        {
+          "image-name": "02-frame-left.svg",
+          "name": "02-frame-left",
+          "glass": true
+        },
+        {
+          "image-name": "01-card-left.svg",
+          "name": "01-card-left",
+          "glass": true
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.5
+      },
+      "translucency": {
+        "enabled": true,
+        "value": 0.5
+      }
+    }
+  ],
+  "supported-platforms": {
+    "circles": [
+      "watchOS"
+    ],
+    "squares": "shared"
+  }
+}

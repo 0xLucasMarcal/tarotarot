@@ -228,3 +228,13 @@ struct HomeView: View {
         }
     }
 }
+
+#Preview("Signed in") {
+    NavigationStack { HomeView() }
+        .environment(AppState.preview(authState: .signedIn))
+}
+
+#Preview("Guest") {
+    NavigationStack { HomeView() }
+        .environment(AppState.preview(authState: .guest))
+}

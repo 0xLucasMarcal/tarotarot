@@ -65,3 +65,8 @@ struct HistoryView: View {
         .padding(.vertical, 4)
     }
 }
+
+#Preview {
+    NavigationStack { HistoryView() }
+        .environment(AppState.preview(authState: .signedIn))
+}
