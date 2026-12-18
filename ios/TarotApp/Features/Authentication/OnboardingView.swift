@@ -37,6 +37,25 @@ struct OnboardingView: View {
                 }
                 .font(.subheadline)
 
+                #if DEBUG
+                // Debug backdoor: sign in locally (mock readings) without Apple.
+                Button {
+                    app.mockSignIn()
+                } label: {
+                    Text(verbatim: "Sign in for testing (debug)")
+                        .font(.subheadline)
+                        .foregroundStyle(Theme.textSecondary)
+                }
+                // Debug: real anonymous session (hits Supabase + Kimi).
+                Button {
+                    Task { await app.signInAnonymously() }
+                } label: {
+                    Text(verbatim: "Sign in anonymously (debug)")
+                        .font(.subheadline)
+                        .foregroundStyle(Theme.textSecondary)
+                }
+                #endif
+
                 if let error = app.authError {
                     Text(error)
                         .font(.caption)

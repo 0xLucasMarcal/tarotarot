@@ -14,6 +14,42 @@ enum SupabaseError: Error, LocalizedError {
     }
 }
 
+nonisolated struct GenerateReadingResponse: Codable, Sendable {
+    let reading: Reading
+    let balance: Int
+    let replayed: Bool
+}
+
+extension JSONDecoder {
+    /// Decodes Supabase/PostgREST timestamps (ISO-8601 with up to 6 fractional seconds).
+    static var supabase: JSONDecoder {
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .custom { d in
+            let container = try d.singleValueContainer()
+            let string = try container.decode(String.self)
+            if let date = Self.parseISO8601(string) { return date }
+            throw DecodingError.dataCorruptedError(in: container, debugDescription: "Invalid date: \(string)")
+        }
+        return decoder
+    }
+
+    private static func parseISO8601(_ string: String) -> Date? {
+        let isoFrac = ISO8601DateFormatter()
+        isoFrac.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        if let date = isoFrac.date(from: string) { return date }
+        let iso = ISO8601DateFormatter()
+        iso.formatOptions = [.withInternetDateTime]
+        if let date = iso.date(from: string) { return date }
+        // Postgres microseconds → trim to 3 fractional digits.
+        let trimmed = string.replacingOccurrences(
+            of: #"(\.\d{3})\d+(?=[+-]|Z|$)"#,
+            with: "$1",
+            options: .regularExpression
+        )
+        return isoFrac.date(from: trimmed)
+    }
+}
+
 /// Thin, dependency-free Supabase client over URLSession (per the plan's
 /// "URLSession or a thin typed client" guidance). Covers the M2 surface:
 /// Sign in with Apple (id_token grant), token refresh, profile CRUD, and the
@@ -37,6 +73,11 @@ struct SupabaseClient {
             query: [URLQueryItem(name: "grant_type", value: "id_token")],
             body: body
         )
+        return try Self.decode(StoredSession.self, from: data)
+    }
+
+    func signInAnonymously() async throws -> StoredSession {
+        let data = try await send("auth/v1/signup", method: "POST", body: Data("{}".utf8))
         return try Self.decode(StoredSession.self, from: data)
     }
 
@@ -72,6 +113,20 @@ struct SupabaseClient {
         return row
     }
 
+    func fetchBalance(userID: String, accessToken: String) async throws -> Int {
+        struct Row: Decodable { let balance: Int }
+        let data = try await send(
+            "rest/v1/credit_balances",
+            method: "GET",
+            query: [
+                URLQueryItem(name: "user_id", value: "eq.\(userID)"),
+                URLQueryItem(name: "select", value: "balance"),
+            ],
+            accessToken: accessToken
+        )
+        return try Self.decode([Row].self, from: data).first?.balance ?? 0
+    }
+
     func updateProfile(userID: String, accessToken: String, patch: ProfilePatch) async throws -> ProfileRow {
         let body = try Self.json(patch.dictionary)
         let data = try await send(
@@ -99,6 +154,34 @@ struct SupabaseClient {
         _ = try await send("functions/v1/delete-account", method: "POST", body: body, accessToken: accessToken)
     }
 
+    // MARK: - Readings
+
+    func generateReading(
+        requestID: String,
+        spread: String,
+        question: String?,
+        locale: String,
+        cards: [[String: Any]],
+        accessToken: String
+    ) async throws -> GenerateReadingResponse {
+        var body: [String: Any] = [
+            "request_id": requestID,
+            "spread": spread,
+            "locale": locale,
+            "cards": cards,
+        ]
+        body["question"] = question ?? NSNull()
+        let data = try Self.json(body)
+        let responseData = try await send(
+            "functions/v1/generate-reading",
+            method: "POST",
+            body: data,
+            accessToken: accessToken,
+            timeout: 150
+        )
+        return try Self.decode(GenerateReadingResponse.self, from: responseData)
+    }
+
     // MARK: - Helpers
 
     private func send(
@@ -107,7 +190,8 @@ struct SupabaseClient {
         query: [URLQueryItem] = [],
         body: Data? = nil,
         accessToken: String? = nil,
-        extraHeaders: [String: String] = [:]
+        extraHeaders: [String: String] = [:],
+        timeout: TimeInterval? = nil
     ) async throws -> Data {
         guard var comps = URLComponents(url: baseURL.appendingPathComponent(path), resolvingAgainstBaseURL: false) else {
             throw SupabaseError.notConfigured
@@ -117,6 +201,7 @@ struct SupabaseClient {
 
         var request = URLRequest(url: url)
         request.httpMethod = method
+        if let timeout { request.timeoutInterval = timeout }
         request.setValue(publishableKey, forHTTPHeaderField: "apikey")
         if let accessToken {
             request.setValue("Bearer \(accessToken)", forHTTPHeaderField: "Authorization")
@@ -145,6 +230,6 @@ struct SupabaseClient {
     }
 
     private static func decode<T: Decodable>(_ type: T.Type, from data: Data) throws -> T {
-        try JSONDecoder().decode(T.self, from: data)
+        try JSONDecoder.supabase.decode(T.self, from: data)
     }
 }

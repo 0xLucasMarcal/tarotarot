@@ -2,14 +2,14 @@ import Foundation
 
 // MARK: - Card orientation
 
-enum CardOrientation: String, Hashable, CaseIterable {
+nonisolated enum CardOrientation: String, Codable, Hashable, CaseIterable, Sendable {
     case upright
     case reversed
 }
 
 // MARK: - Spread
 
-enum Spread: String, CaseIterable, Identifiable, Hashable {
+nonisolated enum Spread: String, Codable, CaseIterable, Identifiable, Hashable, Sendable {
     case daily
     case oneCard = "one_card"
     case threeCard = "three_card"
@@ -52,7 +52,7 @@ struct DrawnCard: Identifiable, Hashable {
 
 // MARK: - Reading
 
-struct ReadingCard: Identifiable, Hashable {
+nonisolated struct ReadingCard: Identifiable, Codable, Hashable, Sendable {
     let cardID: String
     let name: String
     let position: Int
@@ -61,9 +61,18 @@ struct ReadingCard: Identifiable, Hashable {
     let interpretation: String
 
     var id: String { "\(cardID)-\(position)" }
+
+    enum CodingKeys: String, CodingKey {
+        case cardID = "card_id"
+        case name = "card"
+        case position
+        case positionLabel = "position_label"
+        case orientation
+        case interpretation
+    }
 }
 
-struct Reading: Identifiable, Hashable {
+nonisolated struct Reading: Identifiable, Codable, Hashable, Sendable {
     let id: UUID
     let spread: Spread
     let question: String?
@@ -75,6 +84,20 @@ struct Reading: Identifiable, Hashable {
     let closing: String
     let creditsCharged: Int
     let createdAt: Date
+
+    enum CodingKeys: String, CodingKey {
+        case id
+        case spread
+        case question
+        case title
+        case summary
+        case cards
+        case synthesis
+        case reflectionQuestion = "reflection_question"
+        case closing
+        case creditsCharged = "credits_charged"
+        case createdAt = "created_at"
+    }
 }
 
 // MARK: - Credit pack

@@ -28,4 +28,12 @@ supabase/.branches/
 *.mobileprovision
 *.cer
 *.pem
+
+# fastlane
+fastlane/report.xml
+fastlane/Preview.html
+fastlane/screenshots/**/*.png
+fastlane/test_output/
+fastlane/.env
+fastlane/api_key.json
 Secrets.xcconfig

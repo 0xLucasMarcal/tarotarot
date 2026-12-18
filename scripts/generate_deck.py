@@ -115,9 +115,18 @@ def main() -> None:
         json.dump({"version": 1, "cards": cards}, f, ensure_ascii=False, indent=2)
         f.write("\n")
 
+    # Also emit a copy for the Edge Function (server-side card validation +
+    # localized name lookup). Keep these two in sync by re-running this script.
+    server_dir = "supabase/functions/_shared"
+    os.makedirs(server_dir, exist_ok=True)
+    server_path = os.path.join(server_dir, "deck.json")
+    with open(server_path, "w", encoding="utf-8") as f:
+        json.dump({"version": 1, "cards": cards}, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+
     majors = sum(1 for c in cards if c["arcana"] == "major")
     minors = sum(1 for c in cards if c["arcana"] == "minor")
-    print(f"Wrote {path}: {len(cards)} cards ({majors} major, {minors} minor) — valid ✓")
+    print(f"Wrote {path} and {server_path}: {len(cards)} cards ({majors} major, {minors} minor) — valid ✓")
 
 
 if __name__ == "__main__":

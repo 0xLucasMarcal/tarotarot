@@ -26,6 +26,7 @@ site_url = "http://localhost:3000"
 jwt_expiry = 3600
 enable_refresh_token_rotation = true
 enable_signup = true
+enable_anonymous_sign_ins = true
 
 [auth.email]
 enabled = true
@@ -45,4 +46,7 @@ skip_nonce_check = false
 verify_jwt = true
 
 [functions.delete-account]
+verify_jwt = true
+
+[functions.generate-reading]
 verify_jwt = true

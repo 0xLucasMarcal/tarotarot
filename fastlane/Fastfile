@@ -1,0 +1,15 @@
+default_platform(:ios)
+
+platform :ios do
+  desc "Create or update development + App Store certificates and profiles"
+  lane :certs do
+    match(type: "development", force_for_new_devices: true)
+    match(type: "appstore")
+  end
+
+  desc "Install existing certificates and profiles without creating new ones"
+  lane :certs_readonly do
+    match(type: "development", readonly: true)
+    match(type: "appstore", readonly: true)
+  end
+end

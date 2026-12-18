@@ -1,0 +1,5 @@
+git_url("git@github.com:0xLucasMarcal/tarotarot-certificates.git")
+storage_mode("git")
+git_branch("main")
+app_identifier("com.TaroTarot")
+team_id("3Y55BV8J4B")

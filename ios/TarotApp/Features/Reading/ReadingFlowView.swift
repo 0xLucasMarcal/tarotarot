@@ -10,10 +10,13 @@ struct ReadingFlowView: View {
     @State private var drawn: [DrawnCard] = []
     @State private var reading: Reading?
     @State private var showInsufficient = false
+    @State private var generationFailed = false
+    @State private var genericError = false
     @State private var hasGenerated = false
     @State private var revealAngle: Double = 0
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @AppStorage("appLanguage") private var language = "en"
 
     enum Stage {
         case question, draw, generating, result
@@ -37,6 +40,12 @@ struct ReadingFlowView: View {
         .navigationBarTitleDisplayMode(.inline)
         .background(Theme.background.ignoresSafeArea())
         .alert("store.mock.insufficient", isPresented: $showInsufficient) {
+            Button("common.ok", role: .cancel) {}
+        }
+        .alert("reading.error.generation", isPresented: $generationFailed) {
+            Button("common.ok", role: .cancel) {}
+        }
+        .alert("reading.error.generic", isPresented: $genericError) {
             Button("common.ok", role: .cancel) {}
         }
     }
@@ -130,15 +139,23 @@ struct ReadingFlowView: View {
             guard !hasGenerated else { return }
             hasGenerated = true
             let trimmed = question.trimmingCharacters(in: .whitespacesAndNewlines)
-            if let result = await app.generateReading(
-                spread: spread,
-                question: trimmed.isEmpty ? nil : trimmed,
-                cards: drawn
-            ) {
+            do {
+                let result = try await app.generateReading(
+                    spread: spread,
+                    question: trimmed.isEmpty ? nil : trimmed,
+                    cards: drawn,
+                    locale: AppLanguage(storedValue: language).rawValue
+                )
                 reading = result
                 stage = .result
-            } else {
+            } catch ReadingError.insufficientCredits {
                 showInsufficient = true
+                stage = .draw
+            } catch ReadingError.generationFailed {
+                generationFailed = true
+                stage = .draw
+            } catch {
+                genericError = true
                 stage = .draw
             }
         }

@@ -7,6 +7,12 @@ enum AuthState {
     case signedIn
 }
 
+enum ReadingError: Error {
+    case insufficientCredits(required: Int, balance: Int)
+    case generationFailed
+    case other(String)
+}
+
 /// App-wide state. Reads/credits are still mock (M3/M4/M5); auth + profile are
 /// real from M2 (Supabase) with a mock fallback when Supabase isn't configured.
 @Observable
@@ -101,8 +107,31 @@ final class AppState {
             }
 
             balance = 2 // welcome bonus (server-authoritative ledger, displayed client-side)
+            await syncBalance()
         } catch AppleSignInError.cancelled {
             // User cancelled; keep current state.
+        } catch {
+            authError = error.localizedDescription
+        }
+    }
+
+    /// Debug/testing: sign in with a real anonymous Supabase session (no Apple).
+    func signInAnonymously() async {
+        guard let supabase else {
+            mockSignIn()
+            return
+        }
+        authError = nil
+        do {
+            let stored = try await supabase.signInAnonymously()
+            try Keychain.save(stored, service: Keychain.service, account: Keychain.account)
+            session = stored
+            authState = .signedIn
+            if let row = try? await supabase.fetchProfile(userID: stored.user.id, accessToken: stored.access_token) {
+                applyProfile(row)
+            }
+            balance = 2 // welcome bonus (server-authoritative ledger, displayed client-side)
+            await syncBalance()
         } catch {
             authError = error.localizedDescription
         }
@@ -135,6 +164,7 @@ final class AppState {
             if let row = try? await supabase.fetchProfile(userID: session.user.id, accessToken: token) {
                 applyProfile(row)
             }
+            await syncBalance()
         } else {
             // Refresh failed (revoked/expired) — drop to signed-out.
             clearSession()
@@ -195,22 +225,80 @@ final class AppState {
         return stored.access_token
     }
 
-    // MARK: - Readings (mock until M4)
+    private func syncBalance() async {
+        guard let supabase, let session, let token = await validAccessToken() else { return }
+        if let serverBalance = try? await supabase.fetchBalance(userID: session.user.id, accessToken: token) {
+            balance = serverBalance
+        }
+    }
 
-    func generateReading(spread: Spread, question: String?, cards: [DrawnCard]) async -> Reading? {
+    // MARK: - Readings
+
+    func generateReading(spread: Spread, question: String?, cards: [DrawnCard], locale: String) async throws -> Reading {
+        if let supabase, let session, authState == .signedIn {
+            return try await generateReadingRemote(spread: spread, question: question, cards: cards, locale: locale, client: supabase, session: session)
+        }
+        return try await generateReadingMock(spread: spread, question: question, cards: cards)
+    }
+
+    private func generateReadingMock(spread: Spread, question: String?, cards: [DrawnCard]) async throws -> Reading {
         let cost = spread.creditCost
-        guard cost == 0 || balance >= cost else { return nil }
-
+        guard cost == 0 || balance >= cost else {
+            throw ReadingError.insufficientCredits(required: cost, balance: balance)
+        }
         let reading = await api.generateReading(spread: spread, question: question, cards: cards)
-
-        if cost > 0 {
-            balance -= cost
-        }
+        if cost > 0 { balance -= cost }
         readings.insert(reading, at: 0)
-        if spread == .daily {
-            dailyUsedToday = true
-        }
+        if spread == .daily { dailyUsedToday = true }
         return reading
+    }
+
+    private func generateReadingRemote(spread: Spread, question: String?, cards: [DrawnCard], locale: String, client: SupabaseClient, session: StoredSession) async throws -> Reading {
+        let requestID = UUID().uuidString
+        let cardDicts: [[String: Any]] = cards.enumerated().map { index, drawn in
+            ["position": index, "card_id": drawn.card.id, "orientation": drawn.orientation.rawValue]
+        }
+        guard let token = await validAccessToken() else {
+            throw ReadingError.other("Session expired")
+        }
+        var retries = 0
+        while true {
+            do {
+                let response = try await client.generateReading(
+                    requestID: requestID,
+                    spread: spread.rawValue,
+                    question: question,
+                    locale: locale,
+                    cards: cardDicts,
+                    accessToken: token
+                )
+                balance = response.balance
+                readings.insert(response.reading, at: 0)
+                if spread == .daily { dailyUsedToday = true }
+                return response.reading
+            } catch SupabaseError.http(let status, let message) {
+                // Same request_id still generating server-side: wait and replay it.
+                if status == 409, message.contains("request_in_progress"), retries < 4 {
+                    retries += 1
+                    try? await Task.sleep(for: .seconds(3))
+                    continue
+                }
+                if status == 402 {
+                    await syncBalance()
+                    throw ReadingError.insufficientCredits(required: spread.creditCost, balance: balance)
+                } else if status == 502 {
+                    throw ReadingError.generationFailed
+                }
+                throw ReadingError.other(message)
+            } catch let error as URLError where retries < 2 && [.timedOut, .networkConnectionLost].contains(error.code) {
+                // A timed-out request may still finish server-side; replay with the same request_id (no second charge).
+                retries += 1
+                try? await Task.sleep(for: .seconds(2))
+                continue
+            } catch {
+                throw ReadingError.other(error.localizedDescription)
+            }
+        }
     }
 
     func deleteReading(at offsets: IndexSet) {

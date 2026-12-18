@@ -1,9 +1,6 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    ": %lld" : {
-
-    },
     "%@ — %@" : {
       "localizations" : {
         "en" : {
@@ -155,6 +152,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fazer uma leitura"
+          }
+        }
+      }
+    },
+    "history.signIn" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in to see your readings."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entre para ver suas leituras."
           }
         }
       }
@@ -329,6 +343,23 @@
         }
       }
     },
+    "home.guest.name" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guest"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Convidado"
+          }
+        }
+      }
+    },
     "home.oneCard.title" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -393,6 +424,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ver todas"
+          }
+        }
+      }
+    },
+    "home.signIn.banner" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in to unlock AI readings and history."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entre para desbloquear leituras com IA e histórico."
           }
         }
       }
@@ -465,6 +513,23 @@
         }
       }
     },
+    "onboarding.continueAsGuest" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue as guest"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuar como convidado"
+          }
+        }
+      }
+    },
     "onboarding.point1" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -512,6 +577,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Para reflexão e entretenimento — não é aconselhamento profissional."
+          }
+        }
+      }
+    },
+    "onboarding.signInPrompt" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in to save readings and get 2 welcome credits."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entre para salvar leituras e ganhar 2 créditos de boas-vindas."
           }
         }
       }
@@ -665,6 +747,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Inversões: Ligadas"
+          }
+        }
+      }
+    },
+    "reading.error.generation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The cards didn't come through clearly. Your credits were not charged."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As cartas não ficaram claras. Seus créditos não foram cobrados."
+          }
+        }
+      }
+    },
+    "reading.error.generic" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Something went wrong. Please try again."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Algo deu errado. Tente novamente."
           }
         }
       }
@@ -1247,6 +1363,40 @@
         }
       }
     },
+    "settings.profile" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profile"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perfil"
+          }
+        }
+      }
+    },
+    "settings.profile.name" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Display name"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nome de exibição"
+          }
+        }
+      }
+    },
     "settings.readings" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1587,6 +1737,23 @@
         }
       }
     },
+    "store.signIn" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in to buy credits."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entre para comprar créditos."
+          }
+        }
+      }
+    },
     "store.sync" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1685,142 +1852,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Loja"
-          }
-        }
-      }
-    },
-    "home.guest.name" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Guest"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Convidado"
-          }
-        }
-      }
-    },
-    "home.signIn.banner" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sign in to unlock AI readings and history."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Entre para desbloquear leituras com IA e histórico."
-          }
-        }
-      }
-    },
-    "history.signIn" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sign in to see your readings."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Entre para ver suas leituras."
-          }
-        }
-      }
-    },
-    "store.signIn" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sign in to buy credits."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Entre para comprar créditos."
-          }
-        }
-      }
-    },
-    "settings.profile" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Profile"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Perfil"
-          }
-        }
-      }
-    },
-    "settings.profile.name" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Display name"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nome de exibição"
-          }
-        }
-      }
-    },
-    "onboarding.continueAsGuest" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Continue as guest"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Continuar como convidado"
-          }
-        }
-      }
-    },
-    "onboarding.signInPrompt" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sign in to save readings and get 2 welcome credits."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Entre para salvar leituras e ganhar 2 créditos de boas-vindas."
           }
         }
       }
