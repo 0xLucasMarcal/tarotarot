@@ -182,6 +182,23 @@ struct SupabaseClient {
         return try Self.decode(GenerateReadingResponse.self, from: responseData)
     }
 
+    /// shortcut: one request, so at most 1000 readings (Supabase's default row cap); page with `Range` if anyone gets near it.
+    func fetchReadings(userID: String, accessToken: String) async throws -> [Reading] {
+        let data = try await send(
+            "rest/v1/readings",
+            method: "GET",
+            query: [
+                URLQueryItem(name: "user_id", value: "eq.\(userID)"),
+                URLQueryItem(name: "status", value: "eq.completed"),
+                URLQueryItem(name: "select", value: Reading.serverColumns),
+                URLQueryItem(name: "order", value: "created_at.desc"),
+                URLQueryItem(name: "cards.order", value: "position"),
+            ],
+            accessToken: accessToken
+        )
+        return try Self.decode([Reading].self, from: data)
+    }
+
     func deleteReading(id: UUID, accessToken: String) async throws {
         _ = try await send(
             "rest/v1/readings",

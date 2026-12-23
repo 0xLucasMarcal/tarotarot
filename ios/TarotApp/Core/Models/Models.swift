@@ -98,6 +98,17 @@ nonisolated struct Reading: Identifiable, Codable, Hashable, Sendable {
         case creditsCharged = "credits_charged"
         case createdAt = "created_at"
     }
+
+    /// PostgREST `select` matching the coding keys. The server stores no card
+    /// name, so `card` is the ID; the UI looks the name up in the deck.
+    static let serverColumns = "id,spread,question,title,summary,synthesis,reflection_question,closing,credits_charged,created_at,"
+        + "cards:reading_cards(card_id,card:card_id,position,position_label,orientation,interpretation)"
+
+    /// Server history plus readings only this device has (e.g. finished while the fetch ran), newest first.
+    static func merge(server: [Reading], local: [Reading]) -> [Reading] {
+        let serverIDs = Set(server.map(\.id))
+        return (server + local.filter { !serverIDs.contains($0.id) }).sorted { $0.createdAt > $1.createdAt }
+    }
 }
 
 // MARK: - Credit pack

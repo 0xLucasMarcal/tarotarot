@@ -88,6 +88,23 @@
         }
       }
     },
+    "common.retry" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try again"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tentar novamente"
+          }
+        }
+      }
+    },
     "common.signIn" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -169,6 +186,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fazer uma leitura"
+          }
+        }
+      }
+    },
+    "history.load.error" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your readings couldn't be loaded. They're still saved to your account."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível carregar suas leituras. Elas continuam salvas na sua conta."
           }
         }
       }

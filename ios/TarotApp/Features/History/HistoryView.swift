@@ -14,6 +14,15 @@ struct HistoryView: View {
                     actionKey: "common.signIn",
                     action: { showSignIn = true }
                 )
+            } else if app.readings.isEmpty, app.isLoadingReadings {
+                ProgressView()
+            } else if app.readings.isEmpty, app.readingsLoadFailed {
+                EmptyState(
+                    icon: "wifi.exclamationmark",
+                    titleKey: "history.load.error",
+                    actionKey: "common.retry",
+                    action: { Task { await app.loadReadings() } }
+                )
             } else if app.readings.isEmpty {
                 EmptyState(
                     icon: "clock.arrow.circlepath",
@@ -26,6 +35,7 @@ struct HistoryView: View {
                     ForEach(app.readings) { reading in
                         NavigationLink {
                             ReadingDetailView(reading: reading)
+                                .padding(.horizontal, 20)
                                 .navigationTitle(Text("history.detail"))
                         } label: {
                             row(reading)
@@ -38,6 +48,7 @@ struct HistoryView: View {
         }
         .navigationTitle(Text("history.title"))
         .background(Theme.background.ignoresSafeArea())
+        .task { if app.readingsLoadFailed { await app.loadReadings() } }
         .sheet(isPresented: $showSignIn) { SignInSheet() }
         .alert("history.delete.error", isPresented: $app.readingDeleteFailed) {
             Button("common.ok", role: .cancel) {}

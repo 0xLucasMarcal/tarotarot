@@ -180,6 +180,7 @@ struct HomeView: View {
                     }
                     NavigationLink {
                         ReadingDetailView(reading: first)
+                            .padding(.horizontal, 20)
                             .navigationTitle(Text("history.detail"))
                     } label: {
                         CardSurface {

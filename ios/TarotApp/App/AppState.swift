@@ -34,6 +34,8 @@ final class AppState {
     var referralCode = "LUNA7K"
     var rewardedReferralsThisMonth = 2
     var readings: [Reading] = []
+    var isLoadingReadings = false
+    var readingsLoadFailed = false
     var readingDeleteFailed = false
     /// Mock/guest readings with no server row; they stay in the list after sign-in.
     private var localReadingIDs: Set<UUID> = []
@@ -113,6 +115,7 @@ final class AppState {
             balance = 2 // welcome bonus (server-authoritative ledger, displayed client-side)
             await syncBalance()
             saveSnapshot()
+            await loadReadings()
         } catch AppleSignInError.cancelled {
             // User cancelled; keep current state.
         } catch {
@@ -138,6 +141,7 @@ final class AppState {
             balance = 2 // welcome bonus (server-authoritative ledger, displayed client-side)
             await syncBalance()
             saveSnapshot()
+            await loadReadings()
         } catch {
             authError = error.localizedDescription
         }
@@ -166,7 +170,9 @@ final class AppState {
 
     func restoreSessionIfNeeded() async {
         guard authState == .signedIn, let supabase, let session else { return }
+        isLoadingReadings = true // so History doesn't look empty while the token refreshes
         if let token = await validAccessToken() {
+            await loadReadings()
             if let row = try? await supabase.fetchProfile(userID: session.user.id, accessToken: token) {
                 applyProfile(row)
             }
@@ -191,6 +197,8 @@ final class AppState {
         balance = 0
         dailyUsedToday = false
         readings = []
+        isLoadingReadings = false
+        readingsLoadFailed = false
         authState = .signedOut
     }
 
@@ -267,6 +275,21 @@ final class AppState {
     }
 
     // MARK: - Readings
+
+    func loadReadings() async {
+        guard let supabase, let userID = session?.user.id else { return }
+        isLoadingReadings = true
+        readingsLoadFailed = false
+        var fetched: [Reading]?
+        if let token = await validAccessToken() {
+            fetched = try? await supabase.fetchReadings(userID: userID, accessToken: token)
+        }
+        // Signed out or switched accounts meanwhile: don't leak readings into the new list.
+        guard session?.user.id == userID else { return }
+        if let fetched { readings = Reading.merge(server: fetched, local: readings) }
+        readingsLoadFailed = fetched == nil
+        isLoadingReadings = false
+    }
 
     func generateReading(spread: Spread, question: String?, cards: [DrawnCard], locale: String) async throws -> Reading {
         if let supabase, let session, authState == .signedIn {
