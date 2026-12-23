@@ -215,7 +215,7 @@ Algorithm inside one transaction:
 | Failure | Mark reading failed + append reversing credit entry | `reading:{reading_id}:refund` |
 | Stale cleanup | 24h-old pending reading → failed + reversal (same key) | `reading:{reading_id}:refund` |
 
-- Free daily card: no ledger entry; `local_date` + partial unique index `readings_daily_unique (user_id, local_date) WHERE spread = 'daily' AND status <> 'failed'` prevents double daily drawings under concurrency. A failed daily generation may be retried same day (row status failed is excluded from index). Deleting a daily reading does not free the day: migration 0003 records its date in `profiles.deleted_daily_date` and rejects another daily for that date.
+- Free daily card: no ledger entry; `local_date` + partial unique index `readings_daily_unique (user_id, local_date) WHERE spread = 'daily' AND status <> 'failed'` prevents double daily drawings under concurrency. A failed daily generation may be retried same day (row status failed is excluded from index). Deleting a daily reading does not free the day: migration 0003 records its date in `profiles.deleted_daily_date` and rejects another daily for that date or any earlier one (0004), so switching time zones cannot reopen a day.
 - Same `request_id` replay:
   - reading `completed` → return the saved reading (200) with current balance, no new charge.
   - reading `pending` (fresh) → `409 request_in_progress` with `Retry-After: 5`.
