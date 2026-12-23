@@ -182,6 +182,15 @@ struct SupabaseClient {
         return try Self.decode(GenerateReadingResponse.self, from: responseData)
     }
 
+    func deleteReading(id: UUID, accessToken: String) async throws {
+        _ = try await send(
+            "rest/v1/readings",
+            method: "DELETE",
+            query: [URLQueryItem(name: "id", value: "eq.\(id.uuidString)")],
+            accessToken: accessToken
+        )
+    }
+
     // MARK: - Helpers
 
     private func send(

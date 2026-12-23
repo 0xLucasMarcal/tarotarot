@@ -105,6 +105,23 @@
         }
       }
     },
+    "history.delete.error" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This reading couldn't be deleted. Please try again."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível excluir esta leitura. Tente novamente."
+          }
+        }
+      }
+    },
     "history.detail" : {
       "extractionState" : "manual",
       "localizations" : {

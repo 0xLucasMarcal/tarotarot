@@ -34,6 +34,9 @@ final class AppState {
     var referralCode = "LUNA7K"
     var rewardedReferralsThisMonth = 2
     var readings: [Reading]
+    var readingDeleteFailed = false
+    /// Mock/guest readings with no server row; they stay in the list after sign-in.
+    private var localReadingIDs = Set(MockAPIClient.history.map(\.id))
 
     // MARK: Notification preferences (local; synced in M6)
     var dailyNotificationsEnabled = false
@@ -280,6 +283,7 @@ final class AppState {
         }
         let reading = await api.generateReading(spread: spread, question: question, cards: cards)
         if cost > 0 { balance -= cost }
+        localReadingIDs.insert(reading.id)
         readings.insert(reading, at: 0)
         if spread == .daily { dailyUsedToday = true }
         return reading
@@ -334,13 +338,29 @@ final class AppState {
     }
 
     func deleteReading(at offsets: IndexSet) {
-        for index in offsets.sorted(by: >) {
-            readings.remove(at: index)
+        // Resolve IDs first: each delete shifts the remaining offsets.
+        for id in offsets.map({ readings[$0].id }) {
+            deleteReading(id: id)
         }
     }
 
+    /// Removes the reading immediately and puts it back if the server delete fails.
     func deleteReading(id: UUID) {
-        readings.removeAll { $0.id == id }
+        guard let index = readings.firstIndex(where: { $0.id == id }) else { return }
+        let reading = readings.remove(at: index)
+        guard !localReadingIDs.contains(id), let supabase, let userID = session?.user.id else { return }
+        Task {
+            do {
+                guard let token = await validAccessToken() else { throw ReadingError.other("Session expired") }
+                try await supabase.deleteReading(id: id, accessToken: token)
+            } catch {
+                // Signed out or switched accounts meanwhile: don't leak the reading into the new list.
+                guard session?.user.id == userID else { return }
+                let position = readings.firstIndex { $0.createdAt < reading.createdAt } ?? readings.endIndex
+                readings.insert(reading, at: position)
+                readingDeleteFailed = true
+            }
+        }
     }
 
     // MARK: - Credits (mock until M5)

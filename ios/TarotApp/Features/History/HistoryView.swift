@@ -5,6 +5,7 @@ struct HistoryView: View {
     @State private var showSignIn = false
 
     var body: some View {
+        @Bindable var app = app
         Group {
             if app.isGuest {
                 EmptyState(
@@ -38,6 +39,9 @@ struct HistoryView: View {
         .navigationTitle(Text("history.title"))
         .background(Theme.background.ignoresSafeArea())
         .sheet(isPresented: $showSignIn) { SignInSheet() }
+        .alert("history.delete.error", isPresented: $app.readingDeleteFailed) {
+            Button("common.ok", role: .cancel) {}
+        }
     }
 
     private func row(_ reading: Reading) -> some View {
