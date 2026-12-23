@@ -13,7 +13,7 @@ Source of truth for scope: [`Tarot_iOS_App_Development_Plan_English.pdf`](./Taro
 | M2 — Auth & profile | Supabase, Sign in with Apple, guest state, profile, logout, deletion | **Complete — code + backend; needs a live Supabase project to activate** |
 | M3 — Tarot experience | Deck data, draw logic, 1-card/3-card, animation, reading UI, history | **Complete — full 78-card deck, placeholder art, asset-ready** |
 | M4 — Kimi intelligence | Edge Function, prompt v1, schema validation, retries, logging, safety | **Complete — needs `KIMI_API_KEY` secret + on-device test** |
-| M5 — Credits & StoreKit | Ledger, products, transaction validation, failure recovery, refunds, sandbox tests | Planned |
+| M5 — Credits & StoreKit | Ledger, products, transaction validation, failure recovery, refunds, sandbox tests | Built; not live (needs App Store products, Apple key and deploy) |
 | M5.5 — Referrals & growth | Codes, Universal Links, landing page, state machine, reward ledger, limits, analytics | Planned |
 | M6 — Localization & push | en + pt-BR, runtime locale, APNs, preferences, schedules | Planned |
 | M7 — App Store readiness | Privacy, terms, disclosures, accessibility, analytics/crash, screenshots, TestFlight | Planned |
@@ -175,4 +175,9 @@ Testing without Apple: enable anonymous sign-ins (already on) and use the **"Sig
 
 ## Next step
 
-Start **M5 — Credits & StoreKit**: the `apply_credit_change` RPC + purchase verification (`verify-purchase`, `apple-webhook`), StoreKit 2 products and sandbox test matrix, replacing the mock store with real IAP, and refund/negative-balance handling.
+Take **M5 — Credits & StoreKit** live:
+
+1. Create the consumables `credits.small`, `credits.medium` and `credits.large` in App Store Connect (needs an active Paid Apps Agreement).
+2. Create an In-App Purchase key and set `APPLE_ISSUER_ID`, `APPLE_KEY_ID` and `APPLE_PRIVATE_KEY` as Supabase secrets.
+3. Apply migration 0005 and deploy `verify-purchase` and `apple-webhook`, then set the webhook URL in App Store Connect.
+4. Test a purchase and a refund in the sandbox, and update the "planned" purchase wording on the legal pages.

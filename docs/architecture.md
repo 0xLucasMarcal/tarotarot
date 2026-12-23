@@ -226,24 +226,11 @@ Algorithm inside one transaction:
 
 ### 4.6 Purchase verification and refunds
 
-**Client purchase flow:** StoreKit 2 `Product.purchase(options: [.appAccountToken(user.id)])` → verify locally (`VerificationResult.verified`) → send `signed_transaction` JWS to `verify-purchase` → server confirms → `transaction.finish()` → refresh balance. A launch-time `Transaction.unfinished` listener repeats the same idempotent call for interrupted purchases. If StoreKit returns `.unverified`, do not send/grant; show support error.
+**Client purchase flow:** StoreKit 2 `product.purchase(options: [.appAccountToken(user.id)])` → send the transaction ID to `verify-purchase` → server confirms → `transaction.finish()` → new balance. `Transaction.updates` and `Transaction.unfinished` repeat the same idempotent call for interrupted, parent-approved or refunded purchases.
 
-**`verify-purchase` server steps:**
-1. Authenticate user via JWT.
-2. Parse/verify JWS `signedTransactionInfo` using Apple root certificates (App Store Server library / x5c chain validation), check `bundleId`, `productId` in server product catalogue (`credits.small|medium|large`), `environment`, `transactionId`, `originalTransactionId`, `purchaseDate`, `appAccountToken`. Require `appAccountToken == user.id` (binds purchase to account). Query App Store Server API (`Get Transaction Info`) when the JWS is valid but status/revocation must be confirmed or as defense-in-depth.
-3. In one transaction/RPC:
-   - If `purchases.transaction_id` exists for same `user_id` → idempotent success, no new ledger entry.
-   - If exists for a different user → reject `409 transaction_bound_to_other_account`, audit alert.
-   - Insert `purchases` (`user_id`, product, transaction/original ids, environment, credits granted, raw signed payload reference).
-   - `apply_credit_change(+credits, source='purchase', reference_id=transaction_id, idempotency_key='purchase:{transaction_id}')`.
-   - Write audit event `purchase_verified`.
-4. Return `{ balance, credits_granted, transaction_id }`.
+**Server:** `verify-purchase` and `apple-webhook` both ask the App Store Server API for the transaction and pass Apple's answer to the `sync_purchase` RPC (migration 0005), which makes `purchases` and the ledger match it. One path covers purchase, replay, refund and reversed refund. See [`api.md`](./api.md) §5–6.
 
-**Refund / webhook flow (`apple-webhook`):**
-- Apple sends App Store Server Notifications V2 to the function URL (configured in App Store Connect). Verify the `signedPayload` JWS chain, decode notification and transaction.
-- Handle `REFUND` (and `REVOKE` if applicable): find purchase by `transactionId`/`originalTransactionId`; mark `purchases.status='refunded'`, `refunded_at`; append `apply_credit_change(-credits, source='apple_refund', idempotency_key='refund:{transaction_id}', allow_negative=true)`; audit event. Duplicate notifications are idempotent via ledger key and purchase status.
-- Respond `200` for already-processed/unknown irrelevant notifications so Apple does not retry indefinitely; log unknown types without failing.
-- Product catalogue and Apple secrets live server-side: `APPLE_ISSUER_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY`, `APPLE_BUNDLE_ID`, `APPLE_APP_ID`, `APPLE_ENVIRONMENT`.
+Secrets: `APPLE_ISSUER_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY` (an In-App Purchase key). Tests: `supabase/tests/purchases.test.mjs`.
 
 ### 4.7 Referral state machine
 

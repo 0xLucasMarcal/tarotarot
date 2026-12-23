@@ -276,89 +276,50 @@ Server-side additional validation:
 
 ## 5. Edge Function: `POST /functions/v1/verify-purchase`
 
-Verifies a StoreKit 2 signed transaction and grants credits exactly once.
+Adds the credits for a StoreKit 2 purchase, exactly once.
+
+The app sets `appAccountToken` to its Supabase user UUID when purchasing. The server trusts nothing else from the client: it looks the transaction up in the App Store Server API and acts on Apple's answer.
 
 ### Request
 
 ```json
-{
-  "signed_transaction": "<jwsRepresentation from StoreKit VerificationResult<Transaction>.verified>"
-}
-```
-
-The app sets `appAccountToken` to its Supabase user UUID in `Product.PurchaseOption.appAccountToken(userID)` when purchasing, so the server can require `appAccountToken == user.id`.
-
-### Server verification steps
-
-1. JWT → `user_id`.
-2. Verify JWS signature chain with Apple root certificates; decode `JWSTransactionDecodedPayload`.
-3. Validate `bundleId == APPLE_BUNDLE_ID`, `productId ∈ {credits.small, credits.medium, credits.large}`, `environment ∈ {Production, Sandbox}`, `transactionId`/`originalTransactionId` present, `appAccountToken == user_id`.
-4. Optionally / as defense-in-depth call App Store Server API `Get Transaction Info` for the transaction ID.
-5. Grant using `purchases.transaction_id` unique + ledger key `purchase:{transaction_id}` in one transaction.
-
-### Responses
-
-**200 OK — new purchase:**
-
-```json
-{
-  "transaction_id": "2000000123456789",
-  "product_id": "credits.medium",
-  "credits_granted": 30,
-  "already_processed": false,
-  "balance": 32
-}
-```
-
-**200 OK — replay (already granted to this user):**
-
-```json
-{
-  "transaction_id": "2000000123456789",
-  "product_id": "credits.medium",
-  "credits_granted": 0,
-  "already_processed": true,
-  "balance": 32
-}
-```
-
-**Errors**
-
-| HTTP | `code` | Notes |
-| --- | --- | --- |
-| 400 | `validation_error` | Missing/oversized `signed_transaction` |
-| 400 | `invalid_transaction` | JWS signature/chain invalid or malformed payload |
-| 409 | `transaction_bound_to_other_account` | Transaction already belongs to another user; audit alert, no grant |
-| 422 | `product_unknown` | Product not in server catalogue |
-| 422 | `transaction_mismatch` | Bundle ID/env/appAccountToken mismatch |
-| 429 | `rate_limited` | Rate limit (e.g. 20/hour/user) |
-| 503 | `apple_verification_failed` | Apple verification service temporarily unavailable; retryable |
-
-The app calls `transaction.finish()` only after a 200 response. If the call fails transiently, the transaction stays unfinished and is retried on next launch via `Transaction.updates`/`Transaction.unfinished`.
-
-## 6. Edge Function: `POST /functions/v1/apple-webhook`
-
-Receives **App Store Server Notifications V2** configured in App Store Connect. No user JWT; authenticates via Apple's signed payload.
-
-### Request (from Apple)
-
-```json
-{ "signedPayload": "<JWS from Apple>" }
+{ "transaction_id": "2000000123456789" }
 ```
 
 ### Server steps
 
-1. Verify `signedPayload` JWS chain and decode `responseBodyV2DecodedPayload`.
-2. Read `notificationType` and signed transaction info (`transactionId`, `originalTransactionId`, `productId`, `revocationDate`).
-3. On `REFUND` (and `REVOKE` where relevant for consumables): locate `purchases` by `transaction_id` (fallback `original_transaction_id`), mark `refunded` with `refunded_at`, apply `apply_credit_change(-credits_granted, source='apple_refund', reference_id=transaction_id, idempotency_key='refund:{transaction_id}', allow_negative=true)`, audit log.
-4. On `CONSUMPTION_REQUEST`: optionally respond via App Store Server API consumption endpoint in a later iteration; log and ignore for V1.
-5. Store minimal notification metadata (type, transaction id, received_at) in audit events/logs (no secrets).
+1. JWT → `user_id`.
+2. `Get Transaction Info` from Apple, production first, then sandbox (TestFlight and App Review buy there).
+3. Require `bundleId == com.TaroTarot`, `appAccountToken == user_id` and a known `productId`.
+4. RPC `sync_purchase`: makes the ledger match the transaction (credited, or not if `revocationDate` is set) under a row lock.
 
 ### Responses
 
-- `200 OK { "ok": true }` for processed, duplicate, or intentionally ignored notification types.
-- `400` / `401` for invalid signature/malformed body (Apple will retry).
-- `500` for transient processing failure (Apple retries with backoff).
+**200 OK** (`credits_granted` is `0` on a replay):
+
+```json
+{ "transaction_id": "2000000123456789", "credits_granted": 30, "balance": 32 }
+```
+
+| HTTP | `code` | Notes |
+| --- | --- | --- |
+| 400 | `validation_error` | Missing or malformed `transaction_id` |
+| 404 | `transaction_not_found` | Apple doesn't know it (yet); retryable |
+| 409 | `transaction_bound_to_other_account` | Already recorded for another user |
+| 422 | `product_unknown` | Product not in the server catalogue |
+| 422 | `transaction_mismatch` | Other bundle, or bought by another account |
+| 503 | `apple_verification_failed` | Apple unavailable or our key is wrong; retryable |
+
+The app calls `transaction.finish()` only after a 200. Otherwise the transaction stays unfinished and is retried on launch, at sign-in, when the store opens, or with "Sync purchases".
+
+## 6. Edge Function: `POST /functions/v1/apple-webhook`
+
+Receives **App Store Server Notifications V2** (URL set in App Store Connect, no user JWT).
+
+The payload is only used to find a transaction ID. The function then runs the same lookup and `sync_purchase` as above for the account in `appAccountToken`, so refunds, reversed refunds and purchases the app never reported all follow Apple's current answer, and a forged notification changes nothing. Refunds may make a balance negative.
+
+- `200 { "ok": true }`: processed, duplicate, or nothing to do (including test notifications and deleted accounts).
+- `400`: malformed. `404` / `500`: Apple retries.
 
 ## 7. Edge Function: `POST /functions/v1/claim-referral`
 

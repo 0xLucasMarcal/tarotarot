@@ -208,6 +208,20 @@ struct SupabaseClient {
         )
     }
 
+    // MARK: - Purchases
+
+    /// The server checks the transaction with Apple and returns the new balance. Safe to repeat.
+    func verifyPurchase(transactionID: UInt64, accessToken: String) async throws -> Int {
+        struct Response: Decodable { let balance: Int }
+        let data = try await send(
+            "functions/v1/verify-purchase",
+            method: "POST",
+            body: Self.json(["transaction_id": String(transactionID)]),
+            accessToken: accessToken
+        )
+        return try Self.decode(Response.self, from: data).balance
+    }
+
     // MARK: - Helpers
 
     private func send(

@@ -12,6 +12,9 @@ struct RootView: View {
             }
         }
         .environment(\.locale, Locale(identifier: language == "pt-BR" ? "pt-BR" : "en"))
-        .task { await app.restoreSessionIfNeeded() }
+        .task {
+            await app.restoreSessionIfNeeded() // first, so the two never refresh the token at once
+            await app.observePurchases()
+        }
     }
 }

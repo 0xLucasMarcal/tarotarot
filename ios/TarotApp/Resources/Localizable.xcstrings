@@ -1652,6 +1652,40 @@
         }
       }
     },
+    "store.error" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The purchase didn't go through. Please try again."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A compra não foi concluída. Tente novamente."
+          }
+        }
+      }
+    },
+    "store.load.error" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Credit packs couldn't be loaded."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível carregar os pacotes de créditos."
+          }
+        }
+      }
+    },
     "store.mock.insufficient" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1665,23 +1699,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Você não tem créditos suficientes para esta leitura."
-          }
-        }
-      }
-    },
-    "store.mock.success" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Credits added (mock)"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Créditos adicionados (simulado)"
           }
         }
       }
@@ -1788,6 +1805,23 @@
         }
       }
     },
+    "store.pending" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your purchase is waiting for approval. Your credits will appear once it's approved."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sua compra está aguardando aprovação. Seus créditos aparecerão quando ela for aprovada."
+          }
+        }
+      }
+    },
     "store.signIn" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1805,6 +1839,23 @@
         }
       }
     },
+    "store.success" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your credits were added."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seus créditos foram adicionados."
+          }
+        }
+      }
+    },
     "store.sync" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1818,6 +1869,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sincronizar compras"
+          }
+        }
+      }
+    },
+    "store.waiting" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your payment went through, but your credits aren't here yet. We'll keep trying. You can also tap Sync purchases."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu pagamento foi concluído, mas seus créditos ainda não chegaram. Continuaremos tentando. Você também pode tocar em Sincronizar compras."
           }
         }
       }

@@ -50,3 +50,10 @@ verify_jwt = true
 
 [functions.generate-reading]
 verify_jwt = true
+
+[functions.verify-purchase]
+verify_jwt = true
+
+# Called by Apple, which has no user JWT. See the function for why that is safe.
+[functions.apple-webhook]
+verify_jwt = false

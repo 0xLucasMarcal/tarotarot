@@ -1,9 +1,12 @@
+import StoreKit
 import SwiftUI
 
 struct StoreView: View {
     @Environment(AppState.self) private var app
-    @State private var showSuccess = false
-    @State private var successCredits = 0
+    /// Nil while loading, empty if loading failed.
+    @State private var products: [Product]?
+    @State private var isBusy = false
+    @State private var alertKey: LocalizedStringKey?
     @State private var showSignIn = false
 
     var body: some View {
@@ -28,31 +31,72 @@ struct StoreView: View {
         ScrollView {
             VStack(spacing: 20) {
                 balanceCard
-
-                #if DEBUG
-                // Hidden from users until StoreKit purchases are real (M5).
-                VStack(alignment: .leading, spacing: 12) {
-                    ForEach(CreditPack.all) { pack in
-                        packRow(pack)
-                    }
-                }
-                #endif
+                packs
 
                 Text("store.note")
                     .font(.caption)
                     .foregroundStyle(Theme.textSecondary)
 
-                #if DEBUG
-                Button("store.sync") {}
-                    .font(.subheadline)
-                #endif
+                Button("store.sync") {
+                    Task {
+                        isBusy = true
+                        await app.syncPurchases()
+                        isBusy = false
+                    }
+                }
+                .font(.subheadline)
+                .disabled(isBusy)
             }
             .padding(20)
         }
-        .alert("store.mock.success", isPresented: $showSuccess) {
-            Button("common.done", role: .cancel) {}
-        } message: {
-            Text("+\(successCredits)")
+        .task {
+            await loadProducts()
+            await app.syncPurchases()
+        }
+        .alert(alertKey ?? "", isPresented: Binding(get: { alertKey != nil }, set: { if !$0 { alertKey = nil } })) {
+            Button("common.ok", role: .cancel) {}
+        }
+    }
+
+    @ViewBuilder
+    private var packs: some View {
+        if let products, !products.isEmpty {
+            VStack(alignment: .leading, spacing: 12) {
+                ForEach(CreditPack.all) { pack in
+                    if let product = products.first(where: { $0.id == pack.id }) {
+                        packRow(pack, product)
+                    }
+                }
+            }
+        } else if products == nil {
+            ProgressView()
+        } else {
+            EmptyState(
+                icon: "wifi.exclamationmark",
+                titleKey: "store.load.error",
+                actionKey: "common.retry",
+                action: { Task { await loadProducts() } }
+            )
+        }
+    }
+
+    private func loadProducts() async {
+        products = nil
+        products = (try? await Product.products(for: CreditPack.all.map(\.id))) ?? []
+    }
+
+    private func buy(_ product: Product) async {
+        isBusy = true
+        defer { isBusy = false }
+        do {
+            switch try await app.purchase(product) {
+            case .credited: alertKey = "store.success"
+            case .pending: alertKey = "store.pending"
+            case .waitingForCredits: alertKey = "store.waiting"
+            case .cancelled: break
+            }
+        } catch {
+            alertKey = "store.error"
         }
     }
 
@@ -74,7 +118,7 @@ struct StoreView: View {
         }
     }
 
-    private func packRow(_ pack: CreditPack) -> some View {
+    private func packRow(_ pack: CreditPack, _ product: Product) -> some View {
         CardSurface {
             HStack {
                 VStack(alignment: .leading, spacing: 4) {
@@ -94,13 +138,11 @@ struct StoreView: View {
                         .foregroundStyle(Theme.gold)
                 }
                 Spacer()
-                Button("store.buy") {
-                    app.purchase(pack)
-                    successCredits = pack.credits
-                    showSuccess = true
-                }
-                .buttonStyle(.borderedProminent)
-                .tint(Theme.accent)
+                Button(product.displayPrice) { Task { await buy(product) } }
+                    .buttonStyle(.borderedProminent)
+                    .tint(Theme.accent)
+                    .disabled(isBusy)
+                    .accessibilityLabel(Text(verbatim: "\(String(localized: "store.buy")) \(pack.credits), \(product.displayPrice)"))
             }
         }
     }

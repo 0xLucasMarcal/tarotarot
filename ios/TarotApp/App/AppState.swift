@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import StoreKit
 
 enum AuthState {
     case signedOut
@@ -14,8 +15,14 @@ enum ReadingError: Error {
     case other(String)
 }
 
-/// App-wide state. Reads/credits are still mock (M3/M4/M5); auth + profile are
-/// real from M2 (Supabase) with a mock fallback when Supabase isn't configured.
+enum PurchaseOutcome {
+    case credited, pending, cancelled
+    /// Apple took the payment, but the server hasn't added the credits yet.
+    case waitingForCredits
+}
+
+/// App-wide state. Backed by Supabase, with a mock fallback for readings and
+/// sign-in when Supabase isn't configured.
 @Observable
 final class AppState {
     // MARK: Auth / session
@@ -29,7 +36,7 @@ final class AppState {
     var timezone = TimeZone.current.identifier
     var reversalsEnabled = true
 
-    // MARK: Credits / readings (mock until M4/M5)
+    // MARK: Credits / readings
     var balance = 0
     /// Latest day (`yyyy-MM-dd`, profile time zone) a daily card was used, even if that reading was deleted.
     private var lastDailyDate: String?
@@ -121,7 +128,7 @@ final class AppState {
             }
 
             balance = 2 // welcome bonus (server-authoritative ledger, displayed client-side)
-            await syncBalance()
+            await syncPurchases()
             saveSnapshot()
             await loadReadings()
         } catch AppleSignInError.cancelled {
@@ -147,7 +154,7 @@ final class AppState {
                 applyProfile(row)
             }
             balance = 2 // welcome bonus (server-authoritative ledger, displayed client-side)
-            await syncBalance()
+            await syncPurchases()
             saveSnapshot()
             await loadReadings()
         } catch {
@@ -184,7 +191,7 @@ final class AppState {
                 applyProfile(row)
             }
             await loadReadings() // after the profile: daily-card days depend on its time zone
-            await syncBalance()
+            await syncPurchases()
             saveSnapshot()
         } else {
             // Refresh failed (revoked/expired) — drop to signed-out.
@@ -408,10 +415,50 @@ final class AppState {
         }
     }
 
-    // MARK: - Credits (mock until M5)
+    // MARK: - Purchases
 
-    func purchase(_ pack: CreditPack) {
-        balance += pack.credits
+    func purchase(_ product: Product) async throws -> PurchaseOutcome {
+        // The token ties the purchase to this account; the server rejects any other.
+        guard let userID = session.flatMap({ UUID(uuidString: $0.user.id) }) else {
+            throw ReadingError.other("Not signed in")
+        }
+        switch try await product.purchase(options: [.appAccountToken(userID)]) {
+        case .success(let result):
+            return await redeem(result) ? .credited : .waitingForCredits
+        case .pending:
+            return .pending
+        case .userCancelled:
+            return .cancelled
+        @unknown default:
+            return .cancelled
+        }
+    }
+
+    /// Purchases that finish outside `purchase`: approved by a parent, interrupted, or refunded.
+    func observePurchases() async {
+        for await result in Transaction.updates { _ = await redeem(result) }
+    }
+
+    /// Retries paid purchases the server hasn't confirmed, then refreshes the balance.
+    func syncPurchases() async {
+        for await result in Transaction.unfinished { _ = await redeem(result) }
+        await syncBalance()
+    }
+
+    /// Finishes the transaction only once the server has it, so Apple keeps offering it until then.
+    private func redeem(_ result: VerificationResult<Transaction>) async -> Bool {
+        guard case .verified(let transaction) = result,
+              let supabase, let userID = session?.user.id,
+              transaction.appAccountToken == UUID(uuidString: userID),
+              let token = await validAccessToken(),
+              let newBalance = try? await supabase.verifyPurchase(transactionID: transaction.id, accessToken: token)
+        else { return false }
+        await transaction.finish()
+        if session?.user.id == userID {
+            balance = newBalance
+            saveSnapshot()
+        }
+        return true
     }
 }
 
