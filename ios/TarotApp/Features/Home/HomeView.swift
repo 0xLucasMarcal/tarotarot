@@ -16,7 +16,9 @@ struct HomeView: View {
                 if app.isSignedIn {
                     recentSection
                 }
-                referralBanner
+                #if DEBUG
+                referralBanner // Hidden from users until referrals are real (M5.5).
+                #endif
             }
             .padding(20)
         }

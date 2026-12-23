@@ -1624,13 +1624,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Not enough credits. Add credits in the Store."
+            "value" : "You don't have enough credits for this reading."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Créditos insuficientes. Adicione créditos na Loja."
+            "value" : "Você não tem créditos suficientes para esta leitura."
           }
         }
       }
@@ -1760,13 +1760,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sign in to buy credits."
+            "value" : "Sign in to see your credits."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Entre para comprar créditos."
+            "value" : "Entre para ver seus créditos."
           }
         }
       }

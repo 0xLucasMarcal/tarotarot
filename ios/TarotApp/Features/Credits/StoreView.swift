@@ -29,18 +29,23 @@ struct StoreView: View {
             VStack(spacing: 20) {
                 balanceCard
 
+                #if DEBUG
+                // Hidden from users until StoreKit purchases are real (M5).
                 VStack(alignment: .leading, spacing: 12) {
                     ForEach(CreditPack.all) { pack in
                         packRow(pack)
                     }
                 }
+                #endif
 
                 Text("store.note")
                     .font(.caption)
                     .foregroundStyle(Theme.textSecondary)
 
+                #if DEBUG
                 Button("store.sync") {}
                     .font(.subheadline)
+                #endif
             }
             .padding(20)
         }

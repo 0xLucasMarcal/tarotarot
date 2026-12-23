@@ -33,10 +33,10 @@ final class AppState {
     var dailyUsedToday = false
     var referralCode = "LUNA7K"
     var rewardedReferralsThisMonth = 2
-    var readings: [Reading]
+    var readings: [Reading] = []
     var readingDeleteFailed = false
     /// Mock/guest readings with no server row; they stay in the list after sign-in.
-    private var localReadingIDs = Set(MockAPIClient.history.map(\.id))
+    private var localReadingIDs: Set<UUID> = []
 
     // MARK: Notification preferences (local; synced in M6)
     var dailyNotificationsEnabled = false
@@ -52,7 +52,6 @@ final class AppState {
 
     init(api: APIClient) {
         self.api = api
-        self.readings = MockAPIClient.history
         self.supabase = AppConfig.isConfigured
             ? SupabaseClient(url: AppConfig.supabaseURL, publishableKey: AppConfig.supabasePublishableKey)
             : nil
@@ -191,7 +190,7 @@ final class AppState {
         reversalsEnabled = true
         balance = 0
         dailyUsedToday = false
-        readings = MockAPIClient.history
+        readings = []
         authState = .signedOut
     }
 
@@ -377,6 +376,7 @@ extension AppState {
     /// `signInAsGuest()` keeps previews off Keychain and the network.
     static func preview(authState: AuthState = .signedOut) -> AppState {
         let state = AppState(api: MockAPIClient())
+        state.readings = MockAPIClient.history
         switch authState {
         case .signedOut: break
         case .guest: state.signInAsGuest()

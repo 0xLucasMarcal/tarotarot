@@ -53,15 +53,19 @@ struct SettingsView: View {
             Section {
                 Toggle("settings.daily", isOn: $app.dailyNotificationsEnabled)
                 Toggle("settings.reminder", isOn: $app.reminderNotificationsEnabled)
+                #if DEBUG
                 Toggle("settings.referralRewards", isOn: $app.referralRewardsNotificationsEnabled)
+                #endif
             } header: {
                 Text("settings.notifications")
             }
 
             Section {
+                #if DEBUG
                 if app.isSignedIn {
                     NavigationLink { ReferralsView() } label: { Text("settings.referrals") }
                 }
+                #endif
                 Link("settings.privacy", destination: URL(string: "https://tarot.velocitytools.ai/privacy")!)
                 Link("settings.terms", destination: URL(string: "https://tarot.velocitytools.ai/terms")!)
                 Link("settings.support", destination: URL(string: "https://tarot.velocitytools.ai/support")!)
