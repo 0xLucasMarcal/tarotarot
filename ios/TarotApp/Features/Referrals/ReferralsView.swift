@@ -6,8 +6,8 @@ struct ReferralsView: View {
     @State private var showCopied = false
 
     private var link: URL {
-        URL(string: "https://tarot.example/r/\(app.referralCode)")
-            ?? URL(string: "https://tarot.example")!
+        URL(string: "https://tarot.velocitytools.ai/r/\(app.referralCode)")
+            ?? URL(string: "https://tarot.velocitytools.ai")!
     }
 
     var body: some View {

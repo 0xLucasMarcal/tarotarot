@@ -37,3 +37,6 @@ fastlane/test_output/
 fastlane/.env
 fastlane/api_key.json
 Secrets.xcconfig
+
+# Cloudflare build output
+.cloudflare/

@@ -62,9 +62,9 @@ struct SettingsView: View {
                 if app.isSignedIn {
                     NavigationLink { ReferralsView() } label: { Text("settings.referrals") }
                 }
-                Link("settings.privacy", destination: URL(string: "https://tarot.example/privacy")!)
-                Link("settings.terms", destination: URL(string: "https://tarot.example/terms")!)
-                Link("settings.support", destination: URL(string: "https://tarot.example/support")!)
+                Link("settings.privacy", destination: URL(string: "https://tarot.velocitytools.ai/privacy")!)
+                Link("settings.terms", destination: URL(string: "https://tarot.velocitytools.ai/terms")!)
+                Link("settings.support", destination: URL(string: "https://tarot.velocitytools.ai/support")!)
             } header: {
                 Text("settings.about")
             }
