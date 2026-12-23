@@ -1,0 +1,9 @@
+{
+  "id" : "bd756365-54c7-4787-83ef-da1c45ba7582",
+  "targets" : [
+    {
+      "id" : "3555e4d3-5fa6-4489-bdc3-f457be908e67",
+      "name" : "TarotApp"
+    }
+  ]
+}
