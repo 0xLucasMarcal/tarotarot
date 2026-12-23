@@ -73,8 +73,17 @@ struct HomeView: View {
     // MARK: - Daily card
 
     private var dailyCard: some View {
-        Group {
-            if app.dailyUsedToday {
+        TimelineView(.everyMinute) { _ in // so the card comes back when the day changes
+            if let reading = app.todaysDaily {
+                NavigationLink {
+                    ReadingDetailView(reading: reading)
+                        .padding(.horizontal, 20)
+                        .navigationTitle(Text("home.daily.title"))
+                } label: {
+                    dailyLabel(reading)
+                }
+                .buttonStyle(.plain)
+            } else if app.dailyUsedToday {
                 CardSurface {
                     HStack(spacing: 12) {
                         Image(systemName: "checkmark.seal.fill")
@@ -88,32 +97,37 @@ struct HomeView: View {
                     }
                 }
             } else if app.isGuest {
-                Button { showSignIn = true } label: { dailyLabel }
+                Button { showSignIn = true } label: { dailyLabel() }
                     .buttonStyle(.plain)
             } else {
                 NavigationLink {
                     ReadingFlowView(spread: .daily)
                 } label: {
-                    dailyLabel
+                    dailyLabel()
                 }
                 .buttonStyle(.plain)
             }
         }
     }
 
-    private var dailyLabel: some View {
+    /// Shows today's card once drawn, otherwise a face-down card.
+    private func dailyLabel(_ reading: Reading? = nil) -> some View {
         CardSurface {
             HStack(spacing: 16) {
-                TarotCardFace(cardID: nil, orientation: nil, faceUp: false)
+                TarotCardFace(cardID: reading?.cards.first?.cardID, orientation: reading?.cards.first?.orientation, faceUp: reading != nil)
                     .frame(width: 72)
                 VStack(alignment: .leading, spacing: 6) {
                     Text("home.daily.title").font(.headline)
-                    Text("home.daily.subtitle")
-                        .font(.subheadline)
-                        .foregroundStyle(Theme.textSecondary)
-                    Text("home.free")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(Theme.gold)
+                    Group {
+                        if let reading { Text(reading.title) } else { Text("home.daily.subtitle") }
+                    }
+                    .font(.subheadline)
+                    .foregroundStyle(Theme.textSecondary)
+                    if reading == nil {
+                        Text("home.free")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(Theme.gold)
+                    }
                 }
                 Spacer()
                 Image(systemName: "arrow.right")

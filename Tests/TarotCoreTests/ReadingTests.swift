@@ -31,4 +31,11 @@ struct ReadingTests {
         let new = try row(id: UUID(), createdAt: "2026-12-22T10:00:00Z")
         #expect(Reading.merge(server: [mid, old], local: [new, mid]).map(\.id) == [new.id, mid.id, old.id])
     }
+
+    @Test("Day follows the given time zone")
+    func dayInTimezone() throws {
+        let date = try Date("2026-12-23T01:30:00Z", strategy: .iso8601)
+        #expect(date.day(in: "UTC") == "2026-12-23")
+        #expect(date.day(in: "America/Sao_Paulo") == "2026-12-22")
+    }
 }

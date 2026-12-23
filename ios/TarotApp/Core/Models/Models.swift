@@ -111,6 +111,13 @@ nonisolated struct Reading: Identifiable, Codable, Hashable, Sendable {
     }
 }
 
+extension Date {
+    /// Calendar day as `yyyy-MM-dd` in an IANA time zone, like the server's `local_date`.
+    nonisolated func day(in timezone: String) -> String {
+        formatted(Date.ISO8601FormatStyle(timeZone: TimeZone(identifier: timezone) ?? .gmt).year().month().day())
+    }
+}
+
 // MARK: - Credit pack
 
 struct CreditPack: Identifiable, Hashable {

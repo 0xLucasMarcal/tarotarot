@@ -10,6 +10,7 @@ enum AuthState {
 enum ReadingError: Error {
     case insufficientCredits(required: Int, balance: Int)
     case generationFailed
+    case dailyAlreadyClaimed
     case other(String)
 }
 
@@ -30,7 +31,14 @@ final class AppState {
 
     // MARK: Credits / readings (mock until M4/M5)
     var balance = 0
-    var dailyUsedToday = false
+    /// Latest day (`yyyy-MM-dd`, profile time zone) a daily card was used, even if that reading was deleted.
+    private var lastDailyDate: String?
+    var dailyUsedToday: Bool { lastDailyDate == Date().day(in: timezone) }
+    /// Today's daily reading; nil if not drawn yet or deleted.
+    var todaysDaily: Reading? {
+        let today = Date().day(in: timezone)
+        return readings.first { $0.spread == .daily && $0.createdAt.day(in: timezone) == today }
+    }
     var referralCode = "LUNA7K"
     var rewardedReferralsThisMonth = 2
     var readings: [Reading] = []
@@ -172,10 +180,10 @@ final class AppState {
         guard authState == .signedIn, let supabase, let session else { return }
         isLoadingReadings = true // so History doesn't look empty while the token refreshes
         if let token = await validAccessToken() {
-            await loadReadings()
             if let row = try? await supabase.fetchProfile(userID: session.user.id, accessToken: token) {
                 applyProfile(row)
             }
+            await loadReadings() // after the profile: daily-card days depend on its time zone
             await syncBalance()
             saveSnapshot()
         } else {
@@ -195,7 +203,7 @@ final class AppState {
         timezone = TimeZone.current.identifier
         reversalsEnabled = true
         balance = 0
-        dailyUsedToday = false
+        lastDailyDate = nil
         readings = []
         isLoadingReadings = false
         readingsLoadFailed = false
@@ -228,6 +236,7 @@ final class AppState {
         if let l = row.locale { locale = l }
         if let tz = row.timezone { timezone = tz }
         if let r = row.reversals_enabled { reversalsEnabled = r }
+        noteDailyUsed(on: row.deleted_daily_date)
     }
 
     private func applySnapshot(_ snapshot: UserSnapshot?) {
@@ -237,6 +246,7 @@ final class AppState {
         if let tz = snapshot.timezone { timezone = tz }
         if let r = snapshot.reversalsEnabled { reversalsEnabled = r }
         if let b = snapshot.balance { balance = b }
+        lastDailyDate = snapshot.lastDailyDate
     }
 
     private func saveSnapshot() {
@@ -247,7 +257,8 @@ final class AppState {
                 locale: locale,
                 timezone: timezone,
                 reversalsEnabled: reversalsEnabled,
-                balance: balance
+                balance: balance,
+                lastDailyDate: lastDailyDate
             ),
             userID: session.user.id
         )
@@ -276,6 +287,10 @@ final class AppState {
 
     // MARK: - Readings
 
+    private func noteDailyUsed(on day: String?) {
+        lastDailyDate = [lastDailyDate, day].compactMap { $0 }.max()
+    }
+
     func loadReadings() async {
         guard let supabase, let userID = session?.user.id else { return }
         isLoadingReadings = true
@@ -286,7 +301,10 @@ final class AppState {
         }
         // Signed out or switched accounts meanwhile: don't leak readings into the new list.
         guard session?.user.id == userID else { return }
-        if let fetched { readings = Reading.merge(server: fetched, local: readings) }
+        if let fetched {
+            readings = Reading.merge(server: fetched, local: readings)
+            noteDailyUsed(on: fetched.first { $0.spread == .daily }?.createdAt.day(in: timezone))
+        }
         readingsLoadFailed = fetched == nil
         isLoadingReadings = false
     }
@@ -307,7 +325,7 @@ final class AppState {
         if cost > 0 { balance -= cost }
         localReadingIDs.insert(reading.id)
         readings.insert(reading, at: 0)
-        if spread == .daily { dailyUsedToday = true }
+        if spread == .daily { noteDailyUsed(on: Date().day(in: timezone)) }
         return reading
     }
 
@@ -332,7 +350,7 @@ final class AppState {
                 )
                 balance = response.balance
                 readings.insert(response.reading, at: 0)
-                if spread == .daily { dailyUsedToday = true }
+                if spread == .daily { noteDailyUsed(on: Date().day(in: timezone)) }
                 return response.reading
             } catch SupabaseError.http(let status, let message) {
                 // Same request_id still generating server-side: wait and replay it.
@@ -341,7 +359,12 @@ final class AppState {
                     try? await Task.sleep(for: .seconds(3))
                     continue
                 }
-                if status == 402 {
+                if status == 409, message.contains("daily_already_claimed") {
+                    noteDailyUsed(on: Date().day(in: timezone))
+                    await loadReadings()
+                    if let todaysDaily { return todaysDaily } // e.g. drawn on another device
+                    throw ReadingError.dailyAlreadyClaimed
+                } else if status == 402 {
                     await syncBalance()
                     throw ReadingError.insufficientCredits(required: spread.creditCost, balance: balance)
                 } else if status == 502 {

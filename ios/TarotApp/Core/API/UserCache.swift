@@ -9,6 +9,7 @@ nonisolated struct UserSnapshot: Codable, Sendable, Equatable {
     var timezone: String?
     var reversalsEnabled: Bool?
     var balance: Int?
+    var lastDailyDate: String?
 }
 
 enum UserCache {

@@ -11,6 +11,7 @@ struct ReadingFlowView: View {
     @State private var reading: Reading?
     @State private var showInsufficient = false
     @State private var generationFailed = false
+    @State private var dailyAlreadyClaimed = false
     @State private var genericError = false
     @State private var hasGenerated = false
     @State private var revealAngle: Double = 0
@@ -43,6 +44,9 @@ struct ReadingFlowView: View {
             Button("common.ok", role: .cancel) {}
         }
         .alert("reading.error.generation", isPresented: $generationFailed) {
+            Button("common.ok", role: .cancel) {}
+        }
+        .alert("home.daily.drawnToday", isPresented: $dailyAlreadyClaimed) {
             Button("common.ok", role: .cancel) {}
         }
         .alert("reading.error.generic", isPresented: $genericError) {
@@ -154,6 +158,9 @@ struct ReadingFlowView: View {
             } catch ReadingError.generationFailed {
                 generationFailed = true
                 stage = .draw
+            } catch ReadingError.dailyAlreadyClaimed {
+                dailyAlreadyClaimed = true
+                stage = .draw
             } catch {
                 genericError = true
                 stage = .draw
@@ -169,8 +176,10 @@ struct ReadingFlowView: View {
                 if let reading {
                     ReadingDetailView(reading: reading)
                 }
-                Button("reading.result.newReading") { restart() }
-                    .buttonStyle(PrimaryButtonStyle())
+                if spread != .daily { // one per day
+                    Button("reading.result.newReading") { restart() }
+                        .buttonStyle(PrimaryButtonStyle())
+                }
             }
             .padding(20)
         }
@@ -198,7 +207,7 @@ struct ReadingFlowView: View {
         question = ""
         hasGenerated = false
         revealAngle = 0
-        stage = spread == .daily ? .draw : .question
+        stage = .question
     }
 }
 

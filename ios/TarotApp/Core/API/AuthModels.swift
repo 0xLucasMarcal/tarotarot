@@ -22,6 +22,7 @@ nonisolated struct ProfileRow: Codable, Sendable {
     var timezone: String?
     var reversals_enabled: Bool?
     var created_at: String?
+    var deleted_daily_date: String?
 }
 
 nonisolated struct ProfilePatch {

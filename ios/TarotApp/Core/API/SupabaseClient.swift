@@ -104,7 +104,7 @@ struct SupabaseClient {
             method: "GET",
             query: [
                 URLQueryItem(name: "id", value: "eq.\(userID)"),
-                URLQueryItem(name: "select", value: "id,display_name,locale,timezone,reversals_enabled,created_at"),
+                URLQueryItem(name: "select", value: "id,display_name,locale,timezone,reversals_enabled,created_at,deleted_daily_date"),
             ],
             accessToken: accessToken
         )

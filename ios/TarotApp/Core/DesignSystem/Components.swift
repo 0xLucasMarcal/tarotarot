@@ -92,7 +92,7 @@ struct TarotCardFace: View {
                 Text(card.name(in: AppLanguage(storedValue: language)))
                     .font(.footnote.weight(.semibold))
                     .multilineTextAlignment(.center)
-                    .foregroundStyle(Theme.textPrimary)
+                    .foregroundStyle(.white) // the card is dark in both color schemes
                     .minimumScaleFactor(0.6)
                     .lineLimit(3)
             }
